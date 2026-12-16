@@ -4,13 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="@yield('meta_description', $siteSettings['site_description'] ?? 'Portal Berita Resmi SMK Bina Mandiri Multimedia')">
+    <link rel="canonical" href="{{ url()->current() }}">
+    <meta property="og:site_name" content="{{ $siteSettings['site_name'] ?? 'BM3 Newsroom' }}">
+    <meta property="og:title" content="@yield('title', ($siteSettings['site_name'] ?? 'BM3 Newsroom'))">
+    <meta property="og:description" content="@yield('meta_description', $siteSettings['site_description'] ?? 'Portal Berita Resmi SMK Bina Mandiri Multimedia')">
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:url" content="{{ url()->current() }}">
+    @stack('head')
     <title>@yield('title', ($siteSettings['site_name'] ?? 'BM3 Newsroom') . ' — ' . ($siteSettings['site_tagline'] ?? 'SMK Bina Mandiri Multimedia'))</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-white text-slate-800 font-sans antialiased flex flex-col" x-data="{ mobileMenu: false }">
+
+    <!-- Aksesibilitas: Skip to Main Content -->
+    <a href="#app-main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-navy-900 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:text-sm focus:font-semibold">
+        Langsung ke konten utama
+    </a>
+
 
     <!-- Top Editorial Bar -->
     <div class="bg-navy-900 text-slate-200 text-xs border-b border-navy-800">

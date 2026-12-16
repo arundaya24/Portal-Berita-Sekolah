@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\PublicController;
+use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman Publik Portal Berita BM3 Newsroom
@@ -16,6 +17,7 @@ Route::get('/berita', [PublicController::class, 'articles'])->name('articles.ind
 Route::get('/berita/{article:slug}', [PublicController::class, 'show'])->name('articles.show');
 Route::get('/kategori/{category:slug}', [PublicController::class, 'category'])->name('articles.category');
 Route::get('/agenda', [PublicController::class, 'agendas'])->name('agendas.index');
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 // Area Administrasi (/admin/)
 Route::prefix('admin')->name('admin.')->group(function () {

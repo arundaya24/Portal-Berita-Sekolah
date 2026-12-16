@@ -2,6 +2,28 @@
 
 @section('title', $article->title . ' — BM3 Newsroom')
 @section('meta_description', $article->excerpt)
+@section('og_type', 'article')
+
+@push('head')
+<script type="application/ld+json">
+{
+    "@@context": "https://schema.org",
+    "@@type": "NewsArticle",
+    "headline": @json($article->title),
+    "description": @json($article->excerpt),
+    "datePublished": "{{ $article->published_at?->toIso8601String() }}",
+    "dateModified": "{{ $article->updated_at?->toIso8601String() }}",
+    "author": {
+        "@@type": "Person",
+        "name": @json($article->author->name)
+    },
+    "publisher": {
+        "@@type": "Organization",
+        "name": "BM3 Newsroom — SMK Bina Mandiri Multimedia"
+    }
+}
+</script>
+@endpush
 
 @section('content')
 <article class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">

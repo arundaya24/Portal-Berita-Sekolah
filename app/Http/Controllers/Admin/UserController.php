@@ -16,7 +16,7 @@ class UserController extends Controller
     public function index(): View
     {
         $users = User::withCount('articles')
-            ->orderByRaw("FIELD(role, 'admin', 'editor')")
+            ->orderByRaw("CASE WHEN role = 'admin' THEN 0 ELSE 1 END")
             ->orderBy('name')
             ->get();
 
@@ -25,7 +25,7 @@ class UserController extends Controller
 
     public function create(): View
     {
-        return view('admin.users.form', ['user' => new User()]);
+        return view('admin.users.form', ['user' => new User]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -54,10 +54,10 @@ class UserController extends Controller
             'is_featured' => $request->boolean('is_featured'),
         ]);
 
-        ActivityLog::record('create_user', 'Menambahkan akun editor baru: ' . $user->name, $user);
+        ActivityLog::record('create_user', 'Menambahkan akun editor baru: '.$user->name, $user);
 
         return redirect()->route('admin.users.index')
-            ->with('success', 'Akun editor "' . $user->name . '" berhasil ditambahkan.');
+            ->with('success', 'Akun editor "'.$user->name.'" berhasil ditambahkan.');
     }
 
     public function edit(User $user): View
@@ -83,16 +83,16 @@ class UserController extends Controller
             'is_featured' => $request->boolean('is_featured'),
         ];
 
-        if (!empty($validated['password'])) {
+        if (! empty($validated['password'])) {
             $data['password'] = Hash::make($validated['password']);
         }
 
         $user->update($data);
 
-        ActivityLog::record('update_user', 'Memperbarui profil redaksi: ' . $user->name, $user);
+        ActivityLog::record('update_user', 'Memperbarui profil redaksi: '.$user->name, $user);
 
         return redirect()->route('admin.users.index')
-            ->with('success', 'Data akun "' . $user->name . '" berhasil diperbarui.');
+            ->with('success', 'Data akun "'.$user->name.'" berhasil diperbarui.');
     }
 
     public function destroy(User $user): RedirectResponse
@@ -102,15 +102,15 @@ class UserController extends Controller
         }
 
         if ($user->articles()->exists()) {
-            return back()->with('error', 'Editor "' . $user->name . '" masih memiliki artikel terkait. Hapus atau alihkan artikelnya terlebih dahulu.');
+            return back()->with('error', 'Editor "'.$user->name.'" masih memiliki artikel terkait. Hapus atau alihkan artikelnya terlebih dahulu.');
         }
 
         $name = $user->name;
         $user->delete();
 
-        ActivityLog::record('delete_user', 'Menghapus akun editor: ' . $name);
+        ActivityLog::record('delete_user', 'Menghapus akun editor: '.$name);
 
         return redirect()->route('admin.users.index')
-            ->with('success', 'Akun editor "' . $name . '" berhasil dihapus.');
+            ->with('success', 'Akun editor "'.$name.'" berhasil dihapus.');
     }
 }
