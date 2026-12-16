@@ -151,3 +151,41 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
 }
+
+/* Preferensi Aksesibilitas Pengunjung (Ukuran Teks & Kontras Tinggi) */
+html.a11y-text-lg {
+    font-size: 112.5%;
+}
+
+html.a11y-text-xl {
+    font-size: 125%;
+}
+
+html.a11y-high-contrast body {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+}
+
+html.a11y-high-contrast a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+html.a11y-high-contrast header,
+html.a11y-high-contrast main article,
+html.a11y-high-contrast main section,
+html.a11y-high-contrast .border-rule {
+    border-color: #000000 !important;
+}
+
+html.a11y-high-contrast .text-slate-400,
+html.a11y-high-contrast .text-slate-500,
+html.a11y-high-contrast .text-slate-600,
+html.a11y-high-contrast .text-slate-700 {
+    color: #111827 !important;
+}
+
+html.a11y-high-contrast *:focus-visible {
+    outline: 3px solid #f59e0b !important;
+    outline-offset: 2px;
+}

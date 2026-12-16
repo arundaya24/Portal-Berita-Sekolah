@@ -132,12 +132,12 @@
             </div>
         </div>
 
-        <div class="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
+        <div x-data="{ previewUrl: @js($article->thumbnail ? asset('storage/' . $article->thumbnail) : null) }" class="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
             <h2 class="font-serif text-base font-bold text-navy-900 border-b border-slate-100 pb-3">Gambar Sampul (Thumbnail)</h2>
 
-            @if($article->thumbnail)
-                <img src="{{ asset('storage/' . $article->thumbnail) }}" alt="Thumbnail saat ini" class="w-full h-40 object-cover rounded-lg border border-slate-200">
-            @endif
+            <template x-if="previewUrl">
+                <img :src="previewUrl" alt="Pratinjau gambar sampul" class="w-full h-40 object-cover rounded-lg border border-slate-200">
+            </template>
 
             <div>
                 <input
@@ -145,6 +145,7 @@
                     id="thumbnail"
                     name="thumbnail"
                     accept="image/jpeg,image/png,image/webp"
+                    @change="if ($event.target.files[0]) { const r = new FileReader(); r.onload = e => previewUrl = e.target.result; r.readAsDataURL($event.target.files[0]); }"
                     class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-navy-50 file:text-navy-800 hover:file:bg-navy-100"
                 >
                 <p class="mt-1.5 text-xs text-slate-400">Format: JPG, PNG, atau WebP. Maksimal 2 MB.</p>

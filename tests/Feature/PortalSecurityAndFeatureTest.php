@@ -28,16 +28,22 @@ class PortalSecurityAndFeatureTest extends TestCase
         $this->get('/')
             ->assertStatus(200)
             ->assertSee('BM3 Newsroom')
+            ->assertSee('Kategori Kami')
+            ->assertSee('Aksesibilitas')
             ->assertSee('Hak cipta © 2016 - ' . date('Y') . ' Semua hak dilindungi');
         $this->get('/berita')->assertStatus(200);
+        $this->get('/news')->assertStatus(200);
         $this->get('/kategori/' . $category->slug)->assertStatus(200);
+        $this->get('/news/' . $category->slug)->assertStatus(200);
         $this->get('/berita/' . $article->slug)
             ->assertStatus(200)
             ->assertSee('menit baca')
+            ->assertSee('Bacakan Berita')
             ->assertSee('Bagikan Berita')
             ->assertSee('Salin Tautan');
         $this->get('/agenda')->assertStatus(200);
         $this->get('/sitemap.xml')->assertStatus(200)->assertHeader('Content-Type', 'application/xml; charset=utf-8');
+        $this->get('/feed.xml')->assertStatus(200)->assertHeader('Content-Type', 'application/rss+xml; charset=utf-8');
     }
 
     public function test_guest_is_redirected_to_admin_login(): void
@@ -167,5 +173,31 @@ class PortalSecurityAndFeatureTest extends TestCase
             ->assertStatus(403)
             ->assertSee('Akses Ditolak')
             ->assertSee('BM3 Newsroom');
+    }
+
+    public function test_login_displays_editor_logos_and_draft_preview_respects_authorization(): void
+    {
+        $this->get('/admin/login')
+            ->assertStatus(200)
+            ->assertSee('Logo Tim Redaksi')
+            ->assertSee('Raka Pratama');
+
+        $author = User::where('username', '26editor')->first();
+        $otherEditor = User::where('username', 'nadia.redaksi')->first();
+        $draft = Article::where('user_id', $author->id)->where('status', 'draft')->first();
+
+        $viewsBefore = $draft->views;
+
+        $this->actingAs($author)
+            ->get('/admin/articles/' . $draft->id . '/preview')
+            ->assertStatus(200)
+            ->assertSee('Mode Pratinjau Redaksi')
+            ->assertSee($draft->title);
+
+        $this->assertSame($viewsBefore, $draft->fresh()->views);
+
+        $this->actingAs($otherEditor)
+            ->get('/admin/articles/' . $draft->id . '/preview')
+            ->assertStatus(403);
     }
 }

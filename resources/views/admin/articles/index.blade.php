@@ -102,6 +102,9 @@
                             @endif
                         </td>
                         <td class="py-3.5 px-5 text-right whitespace-nowrap">
+                            <a href="{{ route('admin.articles.preview', $article) }}" target="_blank" class="text-xs font-semibold text-slate-600 hover:text-navy-900 mr-3">
+                                Pratinjau
+                            </a>
                             <a href="{{ route('admin.articles.edit', $article) }}" class="text-xs font-semibold text-navy-700 hover:text-navy-900 mr-3">
                                 Sunting
                             </a>

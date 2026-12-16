@@ -87,6 +87,26 @@
                     Masuk ke Dashboard
                 </button>
             </form>
+
+            @if(isset($editors) && $editors->isNotEmpty())
+                <div class="mt-6 pt-5 border-t border-slate-100">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Logo Tim Redaksi &amp; Editor</p>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        @foreach($editors as $ed)
+                            <div class="inline-flex items-center gap-2 pr-2.5 py-1 pl-1 rounded-lg border border-slate-200 bg-slate-50" title="{{ $ed->name }} ({{ $ed->role }})">
+                                <span class="w-7 h-7 rounded bg-navy-900 text-white font-serif font-bold text-xs flex items-center justify-center overflow-hidden shrink-0">
+                                    @if($ed->avatar)
+                                        <img src="{{ asset('storage/' . $ed->avatar) }}" alt="{{ $ed->name }}" class="w-full h-full object-cover">
+                                    @else
+                                        {{ strtoupper(substr($ed->name, 0, 1)) }}
+                                    @endif
+                                </span>
+                                <span class="text-xs font-medium text-slate-700">{{ $ed->name }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
         </div>
     </main>
 

@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="@yield('meta_description', $siteSettings['site_description'] ?? 'Portal Berita Resmi SMK Bina Mandiri Multimedia')">
     <link rel="canonical" href="{{ url()->current() }}">
+    @if(\Illuminate\Support\Facades\Route::has('feed'))
+        <link rel="alternate" type="application/rss+xml" title="{{ $siteSettings['site_name'] ?? 'BM3 Newsroom' }} RSS Feed" href="{{ route('feed') }}">
+    @endif
     <meta property="og:site_name" content="{{ $siteSettings['site_name'] ?? 'BM3 Newsroom' }}">
     <meta property="og:title" content="@yield('title', ($siteSettings['site_name'] ?? 'BM3 Newsroom'))">
     <meta property="og:description" content="@yield('meta_description', $siteSettings['site_description'] ?? 'Portal Berita Resmi SMK Bina Mandiri Multimedia')">
@@ -15,6 +18,18 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700;900&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            try {
+                var size = localStorage.getItem('bm3_a11y_size');
+                if (size === 'lg') document.documentElement.classList.add('a11y-text-lg');
+                if (size === 'xl') document.documentElement.classList.add('a11y-text-xl');
+                if (localStorage.getItem('bm3_a11y_contrast') === '1') {
+                    document.documentElement.classList.add('a11y-high-contrast');
+                }
+            } catch (e) {}
+        })();
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-white text-slate-800 font-sans antialiased flex flex-col m-0 p-0" x-data="{ mobileMenu: false }">
@@ -34,7 +49,95 @@
                 <span class="text-slate-500 hidden sm:inline" aria-hidden="true">|</span>
                 <span class="text-slate-300 hidden sm:inline">Edisi Digital &bull; SMK Bina Mandiri Multimedia</span>
             </div>
-            <div class="flex items-center gap-4 shrink-0">
+            <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+                <!-- Panel Aksesibilitas Cepat (Ukuran Teks & Kontras Tinggi) -->
+                <div
+                    class="relative"
+                    x-data="{
+                        openA11y: false,
+                        textSize: localStorage.getItem('bm3_a11y_size') || 'normal',
+                        highContrast: localStorage.getItem('bm3_a11y_contrast') === '1',
+                        setSize(size) {
+                            this.textSize = size;
+                            document.documentElement.classList.remove('a11y-text-lg', 'a11y-text-xl');
+                            if (size === 'lg') document.documentElement.classList.add('a11y-text-lg');
+                            if (size === 'xl') document.documentElement.classList.add('a11y-text-xl');
+                            localStorage.setItem('bm3_a11y_size', size);
+                        },
+                        toggleContrast() {
+                            this.highContrast = !this.highContrast;
+                            document.documentElement.classList.toggle('a11y-high-contrast', this.highContrast);
+                            localStorage.setItem('bm3_a11y_contrast', this.highContrast ? '1' : '0');
+                        },
+                        resetA11y() {
+                            this.setSize('normal');
+                            this.highContrast = false;
+                            document.documentElement.classList.remove('a11y-high-contrast');
+                            localStorage.removeItem('bm3_a11y_size');
+                            localStorage.removeItem('bm3_a11y_contrast');
+                        }
+                    }"
+                    @click.outside="openA11y = false"
+                    @keydown.escape.window="openA11y = false"
+                >
+                    <button
+                        type="button"
+                        @click="openA11y = !openA11y"
+                        :aria-expanded="openA11y"
+                        aria-label="Pengaturan aksesibilitas teks dan kontras"
+                        class="text-slate-200 hover:text-white transition font-medium inline-flex items-center gap-1 cursor-pointer"
+                    >
+                        <span>Aksesibilitas</span>
+                    </button>
+
+                    <div
+                        x-show="openA11y"
+                        x-cloak
+                        role="dialog"
+                        aria-label="Pengaturan Aksesibilitas"
+                        class="absolute right-0 mt-2 w-64 bg-white text-slate-800 border border-slate-300 shadow-lg p-4 z-50"
+                    >
+                        <div class="flex items-center justify-between pb-2 mb-3 border-b border-slate-200">
+                            <span class="text-xs font-bold uppercase tracking-wider text-navy-900">Aksesibilitas</span>
+                            <button type="button" @click="resetA11y()" class="text-[11px] font-semibold text-navy-700 hover:underline cursor-pointer">
+                                Reset
+                            </button>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div>
+                                <p class="text-[11px] font-semibold text-slate-600 mb-1.5">Ukuran Teks</p>
+                                <div class="grid grid-cols-3 gap-1.5">
+                                    <button type="button" @click="setSize('normal')"
+                                        :class="textSize === 'normal' ? 'bg-navy-900 text-white border-navy-900' : 'bg-white text-slate-700 border-slate-300 hover:border-navy-800'"
+                                        class="py-1 text-xs font-semibold border cursor-pointer">Normal</button>
+                                    <button type="button" @click="setSize('lg')"
+                                        :class="textSize === 'lg' ? 'bg-navy-900 text-white border-navy-900' : 'bg-white text-slate-700 border-slate-300 hover:border-navy-800'"
+                                        class="py-1 text-xs font-semibold border cursor-pointer">Besar</button>
+                                    <button type="button" @click="setSize('xl')"
+                                        :class="textSize === 'xl' ? 'bg-navy-900 text-white border-navy-900' : 'bg-white text-slate-700 border-slate-300 hover:border-navy-800'"
+                                        class="py-1 text-xs font-semibold border cursor-pointer">Ekstra</button>
+                                </div>
+                            </div>
+
+                            <div class="pt-2 border-t border-slate-100">
+                                <button
+                                    type="button"
+                                    @click="toggleContrast()"
+                                    :aria-pressed="highContrast"
+                                    :class="highContrast ? 'bg-navy-900 text-white border-navy-900' : 'bg-slate-50 text-slate-800 border-slate-300 hover:border-navy-800'"
+                                    class="w-full py-1.5 px-3 text-xs font-semibold border flex items-center justify-between cursor-pointer"
+                                >
+                                    <span>Mode Kontras Tinggi</span>
+                                    <span x-text="highContrast ? 'AKTIF' : 'OFF'">OFF</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <span class="text-slate-600" aria-hidden="true">|</span>
+
                 <a href="{{ route('admin.login') }}" class="text-slate-200 hover:text-white transition font-medium underline-offset-4 hover:underline">
                     {{ auth()->check() ? 'Dashboard Redaksi' : 'Login Redaksi' }}
                 </a>
@@ -66,17 +169,40 @@
                     </a>
                     @if(\Illuminate\Support\Facades\Route::has('articles.index'))
                         <a href="{{ route('articles.index') }}" data-spa-link
-                           class="inline-flex items-center border-b-2 transition {{ request()->routeIs('articles.index') ? 'text-navy-900 border-navy-900' : 'text-slate-600 border-transparent hover:text-navy-900' }}">
+                           class="inline-flex items-center border-b-2 transition {{ (request()->routeIs('articles.index') || request()->routeIs('news.index')) ? 'text-navy-900 border-navy-900' : 'text-slate-600 border-transparent hover:text-navy-900' }}">
                             Semua Berita
                         </a>
                     @endif
-                    @if(\Illuminate\Support\Facades\Route::has('articles.category'))
-                        @foreach($navCategories->take(3) as $cat)
-                            <a href="{{ route('articles.category', $cat->slug) }}" data-spa-link
-                               class="inline-flex items-center border-b-2 transition whitespace-nowrap {{ request()->is('kategori/' . $cat->slug) ? 'text-navy-900 border-navy-900' : 'text-slate-600 border-transparent hover:text-navy-900' }}">
-                                {{ $cat->name }}
-                            </a>
-                        @endforeach
+                    @if(\Illuminate\Support\Facades\Route::has('articles.category') && $navCategories->isNotEmpty())
+                        <div class="relative flex items-stretch" x-data="{ openCat: false }" @click.outside="openCat = false" @keydown.escape.window="openCat = false">
+                            <button
+                                type="button"
+                                @click="openCat = !openCat"
+                                :aria-expanded="openCat"
+                                data-nav-category-trigger
+                                class="inline-flex items-center gap-1 border-b-2 transition whitespace-nowrap cursor-pointer {{ (request()->is('kategori/*') || request()->is('news/*')) ? 'text-navy-900 border-navy-900' : 'text-slate-600 border-transparent hover:text-navy-900' }}"
+                            >
+                                <span>Kategori Kami</span>
+                                <svg class="w-3.5 h-3.5 transition-transform" :class="openCat ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                            </button>
+
+                            <div
+                                x-show="openCat"
+                                x-cloak
+                                class="absolute left-0 top-full w-56 bg-white border border-slate-200 shadow-md py-1.5 z-50"
+                            >
+                                @foreach($navCategories as $cat)
+                                    <a href="{{ route('articles.category', $cat->slug) }}"
+                                       data-spa-link
+                                       @click="openCat = false"
+                                       class="block px-4 py-2 text-xs font-semibold transition {{ (request()->is('kategori/' . $cat->slug) || request()->is('news/' . $cat->slug)) ? 'bg-navy-50 text-navy-900' : 'text-slate-700 hover:bg-slate-50 hover:text-navy-900' }}">
+                                        {{ $cat->name }}
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
                     @endif
                     @if(\Illuminate\Support\Facades\Route::has('agendas.index'))
                         <a href="{{ route('agendas.index') }}" data-spa-link

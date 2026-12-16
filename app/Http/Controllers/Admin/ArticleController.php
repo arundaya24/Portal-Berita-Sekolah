@@ -88,6 +88,25 @@ class ArticleController extends Controller
             ->with('success', $article->status === 'published' ? 'Berita berhasil diterbitkan.' : 'Draf berita berhasil disimpan.');
     }
 
+    public function preview(Article $article): View
+    {
+        $this->authorize('view', $article);
+
+        $article->load(['category', 'author']);
+
+        $relatedArticles = Article::with(['category', 'author'])
+            ->published()
+            ->where('category_id', $article->category_id)
+            ->where('id', '!=', $article->id)
+            ->latest('published_at')
+            ->take(3)
+            ->get();
+
+        $isPreview = true;
+
+        return view('public.articles.show', compact('article', 'relatedArticles', 'isPreview'));
+    }
+
     public function edit(Article $article): View
     {
         $this->authorize('update', $article);

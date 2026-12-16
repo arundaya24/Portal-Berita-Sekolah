@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,7 +14,11 @@ class AuthController extends Controller
 {
     public function showLogin(): View
     {
-        return view('admin.auth.login');
+        $editors = User::orderByRaw("CASE WHEN role = 'admin' THEN 0 ELSE 1 END")
+            ->orderBy('name')
+            ->get(['id', 'name', 'username', 'role', 'avatar']);
+
+        return view('admin.auth.login', compact('editors'));
     }
 
     public function login(Request $request): RedirectResponse

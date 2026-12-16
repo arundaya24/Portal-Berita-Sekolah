@@ -9,11 +9,35 @@
         <h1 class="font-serif text-2xl font-bold text-navy-900 mt-1">{{ $user->exists ? 'Edit Profil Redaksi' : 'Tambah Editor Baru' }}</h1>
     </div>
 
-    <form method="POST" action="{{ $user->exists ? route('admin.users.update', $user) : route('admin.users.store') }}" class="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
+    <form method="POST" action="{{ $user->exists ? route('admin.users.update', $user) : route('admin.users.store') }}" enctype="multipart/form-data" class="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
         @csrf
         @if($user->exists)
             @method('PUT')
         @endif
+
+        <div x-data="{ previewUrl: @js($user->avatar ? asset('storage/' . $user->avatar) : null) }" class="flex items-center gap-4 pb-4 border-b border-slate-100">
+            <div class="w-16 h-16 rounded-lg bg-navy-900 text-white font-serif font-bold text-xl flex items-center justify-center overflow-hidden shrink-0 border border-slate-200">
+                <template x-if="previewUrl">
+                    <img :src="previewUrl" alt="Preview logo editor" class="w-full h-full object-cover">
+                </template>
+                <template x-if="!previewUrl">
+                    <span>{{ $user->exists ? strtoupper(substr($user->name, 0, 1)) : 'E' }}</span>
+                </template>
+            </div>
+            <div class="flex-1">
+                <label for="avatar" class="block text-sm font-semibold text-slate-700 mb-1">Logo / Foto Editor</label>
+                <input
+                    type="file"
+                    id="avatar"
+                    name="avatar"
+                    accept="image/jpeg,image/png,image/webp"
+                    @change="if ($event.target.files[0]) { const r = new FileReader(); r.onload = e => previewUrl = e.target.result; r.readAsDataURL($event.target.files[0]); }"
+                    class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-navy-50 file:text-navy-800 hover:file:bg-navy-100"
+                >
+                <p class="mt-1 text-xs text-slate-400">JPG, PNG, atau WebP maks. 2 MB. Ditampilkan di halaman login & profil editor.</p>
+                @error('avatar')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+            </div>
+        </div>
 
         <div>
             <label for="name" class="block text-sm font-semibold text-slate-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>

@@ -30,8 +30,19 @@
                 @foreach($users as $item)
                     <tr class="hover:bg-slate-50/70">
                         <td class="py-3.5 px-5">
-                            <p class="font-semibold text-navy-900">{{ $item->name }}</p>
-                            <p class="text-xs text-slate-500 font-mono">{{ '@' . $item->username }} &bull; {{ $item->email }}</p>
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-lg bg-navy-900 text-white font-serif font-bold text-sm flex items-center justify-center overflow-hidden shrink-0">
+                                    @if($item->avatar)
+                                        <img src="{{ asset('storage/' . $item->avatar) }}" alt="{{ $item->name }}" class="w-full h-full object-cover">
+                                    @else
+                                        <span>{{ strtoupper(substr($item->name, 0, 1)) }}</span>
+                                    @endif
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-navy-900">{{ $item->name }}</p>
+                                    <p class="text-xs text-slate-500 font-mono">{{ '@' . $item->username }} &bull; {{ $item->email }}</p>
+                                </div>
+                            </div>
                         </td>
                         <td class="py-3.5 px-5 uppercase text-xs font-bold">
                             <span class="px-2.5 py-0.5 rounded {{ $item->isAdmin() ? 'bg-navy-900 text-white' : 'bg-slate-100 text-slate-700' }}">

@@ -66,7 +66,11 @@ export function initSpaNavigation() {
 
         document.querySelectorAll('header nav a[data-spa-link]').forEach((link) => {
             const linkPath = new URL(link.href, window.location.origin).pathname;
-            if (linkPath === targetPath) {
+            const isArchiveMatch =
+                (linkPath === '/berita' || linkPath === '/news') &&
+                (targetPath === '/berita' || targetPath === '/news');
+
+            if (linkPath === targetPath || isArchiveMatch) {
                 link.classList.remove('text-slate-600', 'border-transparent');
                 link.classList.add('text-navy-900', 'border-navy-900');
             } else {
@@ -74,6 +78,17 @@ export function initSpaNavigation() {
                 link.classList.add('text-slate-600', 'border-transparent');
             }
         });
+
+        const catTrigger = document.querySelector('[data-nav-category-trigger]');
+        if (catTrigger) {
+            if (targetPath.startsWith('/kategori/') || targetPath.startsWith('/news/')) {
+                catTrigger.classList.remove('text-slate-600', 'border-transparent');
+                catTrigger.classList.add('text-navy-900', 'border-navy-900');
+            } else {
+                catTrigger.classList.remove('text-navy-900', 'border-navy-900');
+                catTrigger.classList.add('text-slate-600', 'border-transparent');
+            }
+        }
 
         document.querySelectorAll('#mobile-nav-drawer a[data-spa-link]').forEach((link) => {
             const linkPath = new URL(link.href, window.location.origin).pathname;
@@ -103,6 +118,10 @@ export function initSpaNavigation() {
     const navigateTo = async (url, pushHistory = true) => {
         if (isNavigating) return;
         isNavigating = true;
+
+        if (window.speechSynthesis) {
+            window.speechSynthesis.cancel();
+        }
 
         startProgress();
         mainContainer.style.transition = 'opacity 140ms ease';

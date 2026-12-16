@@ -10,9 +10,33 @@
         <p class="text-sm text-slate-500 mt-1">Perbarui informasi identitas redaksi dan kata sandi akun Anda.</p>
     </div>
 
-    <form method="POST" action="{{ route('admin.profile.update') }}" class="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
+    <form method="POST" action="{{ route('admin.profile.update') }}" enctype="multipart/form-data" class="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
         @csrf
         @method('PUT')
+
+        <div x-data="{ previewUrl: @js($user->avatar ? asset('storage/' . $user->avatar) : null) }" class="flex items-center gap-4 pb-4 border-b border-slate-100">
+            <div class="w-16 h-16 rounded-lg bg-navy-900 text-white font-serif font-bold text-xl flex items-center justify-center overflow-hidden shrink-0 border border-slate-200">
+                <template x-if="previewUrl">
+                    <img :src="previewUrl" alt="{{ $user->name }}" class="w-full h-full object-cover">
+                </template>
+                <template x-if="!previewUrl">
+                    <span>{{ strtoupper(substr($user->name, 0, 1)) }}</span>
+                </template>
+            </div>
+            <div class="flex-1">
+                <label for="avatar" class="block text-sm font-semibold text-slate-700 mb-1">Logo / Foto Profil Redaksi</label>
+                <input
+                    type="file"
+                    id="avatar"
+                    name="avatar"
+                    accept="image/jpeg,image/png,image/webp"
+                    @change="if ($event.target.files[0]) { const r = new FileReader(); r.onload = e => previewUrl = e.target.result; r.readAsDataURL($event.target.files[0]); }"
+                    class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-navy-50 file:text-navy-800 hover:file:bg-navy-100"
+                >
+                <p class="mt-1 text-xs text-slate-400">JPG, PNG, atau WebP maks. 2 MB.</p>
+                @error('avatar')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+            </div>
+        </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>

@@ -20,4 +20,18 @@ class SitemapController extends Controller
         return response($content, 200)
             ->header('Content-Type', 'application/xml; charset=utf-8');
     }
+
+    public function feed(): Response
+    {
+        $articles = Article::with(['category', 'author'])
+            ->published()
+            ->latest('published_at')
+            ->take(20)
+            ->get();
+
+        $content = view('feed', compact('articles'))->render();
+
+        return response($content, 200)
+            ->header('Content-Type', 'application/rss+xml; charset=utf-8');
+    }
 }

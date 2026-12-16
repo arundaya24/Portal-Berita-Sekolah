@@ -125,8 +125,12 @@
 
                                 <div class="mt-7 pt-4 border-t border-rule flex flex-wrap items-center justify-between gap-4">
                                     <div class="flex items-center gap-2.5 text-xs text-slate-600">
-                                        <a href="{{ route('editors.show', $lead->author->username) }}" data-spa-link class="w-7 h-7 rounded-xs bg-navy-900 text-white font-serif font-bold text-xs flex items-center justify-center shrink-0">
-                                            {{ strtoupper(substr($lead->author->name, 0, 1)) }}
+                                        <a href="{{ route('editors.show', $lead->author->username) }}" data-spa-link class="w-7 h-7 rounded-xs bg-navy-900 text-white font-serif font-bold text-xs flex items-center justify-center overflow-hidden shrink-0">
+                                            @if($lead->author->avatar)
+                                                <img src="{{ asset('storage/' . $lead->author->avatar) }}" alt="{{ $lead->author->name }}" class="w-full h-full object-cover">
+                                            @else
+                                                {{ strtoupper(substr($lead->author->name, 0, 1)) }}
+                                            @endif
                                         </a>
                                         <div class="tabular-nums">
                                             <a href="{{ route('editors.show', $lead->author->username) }}" data-spa-link class="font-semibold text-navy-900 hover:underline">{{ $lead->author->name }}</a>
@@ -389,22 +393,26 @@
                         </p>
                     </div>
 
-                    <ul class="divide-y divide-rule">
+                    <ul class="grid grid-cols-2 lg:grid-cols-1 gap-3 lg:gap-0 lg:divide-y lg:divide-rule">
                         @foreach($featuredEditors as $editor)
-                            <li class="py-3.5 first:pt-1 last:pb-0 flex items-start gap-3">
-                                <a href="{{ route('editors.show', $editor->username) }}" data-spa-link class="w-9 h-9 rounded-xs bg-navy-900 text-white font-serif font-bold text-sm flex items-center justify-center shrink-0">
-                                    {{ strtoupper(substr($editor->name, 0, 1)) }}
+                            <li class="p-3 lg:px-0 lg:py-3.5 lg:first:pt-1 lg:last:pb-0 border border-rule lg:border-0 bg-white lg:bg-transparent flex flex-col sm:flex-row lg:flex-row items-start gap-2.5 sm:gap-3">
+                                <a href="{{ route('editors.show', $editor->username) }}" data-spa-link class="w-9 h-9 rounded-xs bg-navy-900 text-white font-serif font-bold text-sm flex items-center justify-center overflow-hidden shrink-0">
+                                    @if($editor->avatar)
+                                        <img src="{{ asset('storage/' . $editor->avatar) }}" alt="{{ $editor->name }}" class="w-full h-full object-cover">
+                                    @else
+                                        {{ strtoupper(substr($editor->name, 0, 1)) }}
+                                    @endif
                                 </a>
-                                <div class="min-w-0 flex-1">
-                                    <div class="flex items-baseline justify-between gap-2">
-                                        <a href="{{ route('editors.show', $editor->username) }}" data-spa-link class="font-semibold text-sm text-navy-900 truncate hover:underline">
+                                <div class="min-w-0 flex-1 w-full">
+                                    <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-2">
+                                        <a href="{{ route('editors.show', $editor->username) }}" data-spa-link class="font-semibold text-xs sm:text-sm text-navy-900 truncate hover:underline">
                                             {{ $editor->name }}
                                         </a>
                                         <span class="text-[11px] text-slate-500 shrink-0 tabular-nums">
                                             {{ $editor->articles_count }} berita
                                         </span>
                                     </div>
-                                    <p class="text-xs text-slate-600 mt-1 line-clamp-2 leading-relaxed">
+                                    <p class="text-[11px] sm:text-xs text-slate-600 mt-1 line-clamp-2 leading-relaxed">
                                         {{ $editor->bio ?: 'Tim Redaksi SMK Bina Mandiri Multimedia' }}
                                     </p>
                                 </div>

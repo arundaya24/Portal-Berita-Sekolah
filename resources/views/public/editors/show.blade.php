@@ -17,8 +17,12 @@
     <!-- Header Profil Editor -->
     <header class="border-t-2 border-navy-900 border-b border-b-rule py-6 mb-8 bg-white">
         <div class="flex flex-col sm:flex-row sm:items-start gap-5">
-            <div class="w-16 h-16 rounded-xs bg-navy-900 text-white font-serif font-bold text-2xl flex items-center justify-center shrink-0">
-                {{ strtoupper(substr($user->name, 0, 1)) }}
+            <div class="w-16 h-16 rounded-xs bg-navy-900 text-white font-serif font-bold text-2xl flex items-center justify-center overflow-hidden shrink-0">
+                @if($user->avatar)
+                    <img src="{{ asset('storage/' . $user->avatar) }}" alt="{{ $user->name }}" class="w-full h-full object-cover">
+                @else
+                    {{ strtoupper(substr($user->name, 0, 1)) }}
+                @endif
             </div>
 
             <div class="flex-1 min-w-0">
