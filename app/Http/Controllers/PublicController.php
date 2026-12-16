@@ -49,11 +49,16 @@ class PublicController extends Controller
             ->take(4)
             ->get();
 
+        $categories = Category::withCount(['articles' => fn ($q) => $q->published()])
+            ->orderBy('name')
+            ->get();
+
         return view('public.home', compact(
             'featuredArticles',
             'latestArticles',
             'upcomingAgendas',
-            'featuredEditors'
+            'featuredEditors',
+            'categories'
         ));
     }
 

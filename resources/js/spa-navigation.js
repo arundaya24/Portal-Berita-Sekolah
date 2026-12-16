@@ -6,18 +6,39 @@ export function initSpaNavigation() {
         return;
     }
 
+    // Pastikan halaman selalu dimulai dari posisi paling atas saat dibuka atau di-refresh tanpa anchor khusus
+    if ('scrollRestoration' in window.history) {
+        window.history.scrollRestoration = 'manual';
+    }
+
+    if (!window.location.hash) {
+        window.scrollTo(0, 0);
+    }
+
     let isNavigating = false;
 
     const updateActiveNavLinks = (targetUrl) => {
         const targetPath = new URL(targetUrl, window.location.origin).pathname;
+
         document.querySelectorAll('header nav a[data-spa-link]').forEach((link) => {
             const linkPath = new URL(link.href, window.location.origin).pathname;
             if (linkPath === targetPath) {
-                link.classList.remove('text-slate-600');
-                link.classList.add('text-navy-900', 'border-b-2', 'border-navy-800');
+                link.classList.remove('text-slate-600', 'border-transparent');
+                link.classList.add('text-navy-900', 'border-navy-900');
             } else {
-                link.classList.remove('text-navy-900', 'border-b-2', 'border-navy-800');
-                link.classList.add('text-slate-600');
+                link.classList.remove('text-navy-900', 'border-navy-900');
+                link.classList.add('text-slate-600', 'border-transparent');
+            }
+        });
+
+        document.querySelectorAll('#mobile-nav-drawer a[data-spa-link]').forEach((link) => {
+            const linkPath = new URL(link.href, window.location.origin).pathname;
+            if (linkPath === targetPath) {
+                link.classList.remove('text-slate-700');
+                link.classList.add('text-navy-900', 'font-semibold');
+            } else {
+                link.classList.remove('text-navy-900', 'font-semibold');
+                link.classList.add('text-slate-700');
             }
         });
     };
@@ -26,10 +47,8 @@ export function initSpaNavigation() {
         if (isNavigating) return;
         isNavigating = true;
 
-        // Animasi keluar (fade out + geser halus ke atas)
-        mainContainer.style.transition = 'opacity 180ms ease, transform 180ms ease';
+        mainContainer.style.transition = 'opacity 140ms ease';
         mainContainer.style.opacity = '0';
-        mainContainer.style.transform = 'translateY(6px)';
 
         try {
             const [response] = await Promise.all([
@@ -39,7 +58,7 @@ export function initSpaNavigation() {
                         'Accept': 'text/html',
                     },
                 }),
-                new Promise((resolve) => setTimeout(resolve, 180)),
+                new Promise((resolve) => setTimeout(resolve, 140)),
             ]);
 
             if (!response.ok) {
@@ -73,12 +92,11 @@ export function initSpaNavigation() {
             }
 
             updateActiveNavLinks(url);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: 'auto' });
 
             // Animasi masuk (fade in)
             requestAnimationFrame(() => {
                 mainContainer.style.opacity = '1';
-                mainContainer.style.transform = 'translateY(0)';
             });
         } catch (error) {
             window.location.href = url;
@@ -106,6 +124,15 @@ export function initSpaNavigation() {
         }
 
         const url = new URL(link.href);
+
+        // Biarkan anchor dalam halaman yang sama (#app-main, dll.) bekerja normal tanpa fetch ulang
+        if (
+            url.pathname === window.location.pathname &&
+            url.search === window.location.search &&
+            url.hash
+        ) {
+            return;
+        }
 
         // Pengecualian ketat area administrasi (/admin)
         if (url.pathname.startsWith('/admin')) {
