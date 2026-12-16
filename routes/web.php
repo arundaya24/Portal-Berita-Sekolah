@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -17,9 +19,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('auth')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-        Route::get('/', function () {
-            return 'Selamat datang, ' . auth()->user()->name . ' (' . auth()->user()->role . ')';
-        })->name('dashboard');
+        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        Route::post('/quick-draft', [DashboardController::class, 'quickDraft'])->name('quick-draft');
+
+        // Berita (Admin & Editor, dibatasi ArticlePolicy)
+        Route::resource('articles', ArticleController::class)->except(['show']);
 
         // Fitur Khusus Admin
         Route::middleware('role:admin')->group(function () {

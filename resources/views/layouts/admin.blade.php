@@ -11,6 +11,7 @@
     <link href="https://googleapis.com" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
+
 <body class="min-h-screen bg-slate-50 text-slate-800 font-sans antialiased" x-data="{ sidebarOpen: false }">
 
     <!-- Top Header CMS -->
