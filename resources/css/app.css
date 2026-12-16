@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-serif: 'Merriweather', Georgia, Cambria, serif;
+
+    /* Palet Warna Identitas BM3 Newsroom (Navy Editorial) */
+    --color-navy-50: #f0f4f8;
+    --color-navy-100: #d9e2ec;
+    --color-navy-600: #243b53;
+    --color-navy-700: #102a43;
+    --color-navy-800: #0a192f;
+    --color-navy-900: #06101e;
+}
