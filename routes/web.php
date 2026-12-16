@@ -1,15 +1,23 @@
 <?php
 
+use App\Http\Controllers\Admin\AgendaController;
 use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\PublicController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+// Halaman Publik Portal Berita BM3 Newsroom
+Route::get('/', [PublicController::class, 'home'])->name('home');
+Route::get('/berita', [PublicController::class, 'articles'])->name('articles.index');
+Route::get('/berita/{article:slug}', [PublicController::class, 'show'])->name('articles.show');
+Route::get('/kategori/{category:slug}', [PublicController::class, 'category'])->name('articles.category');
+Route::get('/agenda', [PublicController::class, 'agendas'])->name('agendas.index');
 
+// Area Administrasi (/admin/)
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest')->group(function () {
         Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -22,12 +30,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         Route::post('/quick-draft', [DashboardController::class, 'quickDraft'])->name('quick-draft');
 
-        // Berita (Admin & Editor, dibatasi ArticlePolicy)
         Route::resource('articles', ArticleController::class)->except(['show']);
 
         // Fitur Khusus Admin
         Route::middleware('role:admin')->group(function () {
             Route::resource('categories', CategoryController::class)->except(['create', 'show', 'edit']);
+            Route::resource('agendas', AgendaController::class)->except(['show']);
+            Route::resource('users', UserController::class)->except(['show']);
+            Route::get('/settings', [SettingController::class, 'edit'])->name('settings.edit');
+            Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');
         });
     });
 });
