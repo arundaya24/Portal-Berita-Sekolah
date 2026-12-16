@@ -18,10 +18,10 @@
         <div class="p-5 pb-3">
             <div class="flex items-center justify-between gap-2 text-[11px] mb-2">
                 <a href="{{ route('articles.category', $article->category->slug) }}" data-spa-link
-                   class="font-bold uppercase tracking-[0.12em] text-ochre hover:underline">
+                   class="font-bold uppercase tracking-[0.12em] text-navy-800 hover:underline">
                     {{ $article->category->name }}
                 </a>
-                <time datetime="{{ $article->published_at?->toIso8601String() }}" class="font-mono text-slate-500">
+                <time datetime="{{ $article->published_at?->toIso8601String() }}" class="text-slate-500 tabular-nums">
                     {{ $article->published_at?->translatedFormat('d M Y') }}
                 </time>
             </div>
@@ -38,8 +38,14 @@
         </div>
     </div>
 
-    <div class="px-5 pb-4 pt-3 mx-5 border-t border-rule flex items-center justify-between text-xs text-slate-500">
-        <span class="truncate pr-2">{{ $article->author->name }}</span>
-        <span class="font-mono text-[11px] shrink-0">{{ number_format($article->views) }}x dibaca</span>
+    <div class="px-5 pb-4 pt-3 mx-5 border-t border-rule flex items-center justify-between gap-2 text-xs text-slate-500">
+        <a href="{{ route('editors.show', $article->author->username) }}" data-spa-link class="truncate font-medium text-slate-700 hover:text-navy-900 hover:underline">
+            {{ $article->author->name }}
+        </a>
+        <div class="flex items-center gap-2 shrink-0 tabular-nums text-[11px]">
+            <span>{{ $article->reading_time }} menit baca</span>
+            <span class="text-slate-300" aria-hidden="true">&bull;</span>
+            <span>{{ number_format($article->views) }}x</span>
+        </div>
     </div>
 </article>

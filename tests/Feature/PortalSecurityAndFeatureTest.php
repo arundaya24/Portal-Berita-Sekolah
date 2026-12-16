@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class PortalSecurityAndFeatureTest extends TestCase
@@ -24,10 +25,17 @@ class PortalSecurityAndFeatureTest extends TestCase
         $category = Category::first();
         $article = Article::published()->first();
 
-        $this->get('/')->assertStatus(200)->assertSee('BM3 Newsroom');
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('BM3 Newsroom')
+            ->assertSee('Hak cipta © 2016 - ' . date('Y') . ' Semua hak dilindungi');
         $this->get('/berita')->assertStatus(200);
         $this->get('/kategori/' . $category->slug)->assertStatus(200);
-        $this->get('/berita/' . $article->slug)->assertStatus(200);
+        $this->get('/berita/' . $article->slug)
+            ->assertStatus(200)
+            ->assertSee('menit baca')
+            ->assertSee('Bagikan Berita')
+            ->assertSee('Salin Tautan');
         $this->get('/agenda')->assertStatus(200);
         $this->get('/sitemap.xml')->assertStatus(200)->assertHeader('Content-Type', 'application/xml; charset=utf-8');
     }
@@ -98,5 +106,66 @@ class PortalSecurityAndFeatureTest extends TestCase
             'user_id' => $editor->id,
             'status' => 'draft',
         ]);
+    }
+
+    public function test_public_editor_profile_page_displays_editor_and_published_articles(): void
+    {
+        $editor = User::where('username', '26editor')->first();
+        $publishedArticle = Article::published()->where('user_id', $editor->id)->first();
+
+        $this->get('/editor/' . $editor->username)
+            ->assertStatus(200)
+            ->assertSee($editor->name)
+            ->assertSee($publishedArticle->title)
+            ->assertSee('menit baca');
+    }
+
+    public function test_editor_and_admin_can_access_and_update_own_profile(): void
+    {
+        $this->get('/admin/profile')->assertRedirect('/admin/login');
+
+        $editor = User::where('username', '26editor')->first();
+
+        $this->actingAs($editor)
+            ->get('/admin/profile')
+            ->assertStatus(200)
+            ->assertSee('Profil Saya');
+
+        $this->actingAs($editor)
+            ->put('/admin/profile', [
+                'name' => 'Raka Pratama Putra',
+                'email' => 'raka.baru@bm3newsroom.sch.id',
+                'bio' => 'Editor senior liputan prestasi dan teknologi siswa.',
+                'current_password' => 'editor26',
+                'password' => 'editorbaru26',
+                'password_confirmation' => 'editorbaru26',
+            ])
+            ->assertRedirect('/admin/profile');
+
+        $editor->refresh();
+        $this->assertSame('Raka Pratama Putra', $editor->name);
+        $this->assertSame('raka.baru@bm3newsroom.sch.id', $editor->email);
+        $this->assertTrue(Hash::check('editorbaru26', $editor->password));
+
+        $this->assertDatabaseHas('activity_logs', [
+            'user_id' => $editor->id,
+            'action' => 'update_profile',
+        ]);
+    }
+
+    public function test_custom_branded_404_and_403_error_pages_are_rendered(): void
+    {
+        $this->get('/halaman-tidak-ditemukan-404')
+            ->assertStatus(404)
+            ->assertSee('Halaman Tidak Ditemukan')
+            ->assertSee('BM3 Newsroom');
+
+        $editor = User::where('username', '26editor')->first();
+
+        $this->actingAs($editor)
+            ->get('/admin/settings')
+            ->assertStatus(403)
+            ->assertSee('Akses Ditolak')
+            ->assertSee('BM3 Newsroom');
     }
 }

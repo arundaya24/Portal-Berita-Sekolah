@@ -53,4 +53,14 @@ class Article extends Model
     {
         return $query->where('is_featured', true);
     }
+
+    /**
+     * Estimasi waktu baca artikel dalam menit (rata-rata 200 kata/menit, minimal 1 menit).
+     */
+    public function getReadingTimeAttribute(): int
+    {
+        $wordCount = str_word_count(strip_tags((string) $this->content));
+
+        return max(1, (int) ceil($wordCount / 200));
+    }
 }

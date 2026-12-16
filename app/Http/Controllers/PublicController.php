@@ -92,6 +92,19 @@ class PublicController extends Controller
         return view('public.articles.category', compact('category', 'articles'));
     }
 
+    public function editor(User $user): View
+    {
+        $publishedCount = $user->articles()->published()->count();
+
+        $articles = Article::with(['category', 'author'])
+            ->published()
+            ->where('user_id', $user->id)
+            ->latest('published_at')
+            ->paginate(9);
+
+        return view('public.editors.show', compact('user', 'publishedCount', 'articles'));
+    }
+
     public function show(Article $article): View
     {
         if ($article->status !== 'published') {

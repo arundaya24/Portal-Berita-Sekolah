@@ -8,7 +8,7 @@
     <title>@yield('title', 'Dashboard') — Ruang Redaksi BM3 Newsroom</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700;900&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
@@ -80,6 +80,13 @@
                 <a href="{{ route('admin.articles.index') }}"
                    class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('admin.articles.*') ? 'bg-navy-50 text-navy-900 font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-navy-900' }}">
                     <span>Kelola Berita</span>
+                </a>
+                @endif
+
+                @if(Route::has('admin.profile.edit'))
+                <a href="{{ route('admin.profile.edit') }}"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('admin.profile.*') ? 'bg-navy-50 text-navy-900 font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-navy-900' }}">
+                    <span>Profil Saya</span>
                 </a>
                 @endif
 

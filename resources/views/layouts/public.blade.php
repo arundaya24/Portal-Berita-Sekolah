@@ -14,10 +14,10 @@
     <title>@yield('title', ($siteSettings['site_name'] ?? 'BM3 Newsroom') . ' — ' . ($siteSettings['site_tagline'] ?? 'SMK Bina Mandiri Multimedia'))</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,700;0,8..60,800;1,8..60,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700;900&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-paper text-slate-800 font-sans antialiased flex flex-col m-0 p-0" x-data="{ mobileMenu: false }">
+<body class="min-h-screen bg-white text-slate-800 font-sans antialiased flex flex-col m-0 p-0" x-data="{ mobileMenu: false }">
 
     <!-- Aksesibilitas: Skip to Main Content (fixed offscreen agar tidak memengaruhi tinggi dokumen) -->
     <a href="#app-main" class="skip-link">
@@ -213,7 +213,7 @@
             </div>
 
             <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
-                <span>&copy; {{ date('Y') }} {{ $siteSettings['site_name'] ?? 'BM3 Newsroom' }}. Hak cipta dilindungi.</span>
+                <span>Hak cipta © 2016 - {{ date('Y') }} Semua hak dilindungi</span>
                 <span>SMK Bina Mandiri Multimedia &bull; Redaksi Digital</span>
             </div>
         </div>

@@ -15,10 +15,54 @@ export function initSpaNavigation() {
         window.scrollTo(0, 0);
     }
 
+    // Siapkan top progress bar tipis (3px Navy)
+    let progressBar = document.getElementById('spa-progress-bar');
+    if (!progressBar) {
+        progressBar = document.createElement('div');
+        progressBar.id = 'spa-progress-bar';
+        progressBar.setAttribute('aria-hidden', 'true');
+        document.body.prepend(progressBar);
+    }
+
+    let progressTimer = null;
+    let hideTimer = null;
     let isNavigating = false;
 
+    const startProgress = () => {
+        clearTimeout(hideTimer);
+        clearInterval(progressTimer);
+        progressBar.style.transition = 'none';
+        progressBar.style.width = '12%';
+        progressBar.style.opacity = '1';
+
+        requestAnimationFrame(() => {
+            progressBar.style.transition = 'width 240ms ease, opacity 180ms ease';
+            progressBar.style.width = '68%';
+        });
+
+        let currentWidth = 68;
+        progressTimer = setInterval(() => {
+            if (currentWidth < 90) {
+                currentWidth += 4;
+                progressBar.style.width = `${currentWidth}%`;
+            }
+        }, 180);
+    };
+
+    const finishProgress = () => {
+        clearInterval(progressTimer);
+        progressBar.style.width = '100%';
+        hideTimer = setTimeout(() => {
+            progressBar.style.opacity = '0';
+            setTimeout(() => {
+                progressBar.style.width = '0%';
+            }, 180);
+        }, 120);
+    };
+
     const updateActiveNavLinks = (targetUrl) => {
-        const targetPath = new URL(targetUrl, window.location.origin).pathname;
+        const parsed = new URL(targetUrl, window.location.origin);
+        const targetPath = parsed.pathname;
 
         document.querySelectorAll('header nav a[data-spa-link]').forEach((link) => {
             const linkPath = new URL(link.href, window.location.origin).pathname;
@@ -41,12 +85,26 @@ export function initSpaNavigation() {
                 link.classList.add('text-slate-700');
             }
         });
+
+        // Sinkronkan input pencarian di navbar
+        const queryValue = parsed.searchParams.get('q') ?? '';
+        document.querySelectorAll('header form[action*="/berita"] input[name="q"]').forEach((input) => {
+            input.value = queryValue;
+        });
+    };
+
+    const closeMobileMenu = () => {
+        const bodyData = document.body._x_dataStack?.[0];
+        if (bodyData && typeof bodyData.mobileMenu === 'boolean') {
+            bodyData.mobileMenu = false;
+        }
     };
 
     const navigateTo = async (url, pushHistory = true) => {
         if (isNavigating) return;
         isNavigating = true;
 
+        startProgress();
         mainContainer.style.transition = 'opacity 140ms ease';
         mainContainer.style.opacity = '0';
 
@@ -91,14 +149,17 @@ export function initSpaNavigation() {
                 window.history.pushState({ spa: true }, '', url);
             }
 
+            closeMobileMenu();
             updateActiveNavLinks(url);
             window.scrollTo({ top: 0, behavior: 'auto' });
 
             // Animasi masuk (fade in)
             requestAnimationFrame(() => {
                 mainContainer.style.opacity = '1';
+                finishProgress();
             });
         } catch (error) {
+            finishProgress();
             window.location.href = url;
         } finally {
             isNavigating = false;
@@ -145,6 +206,25 @@ export function initSpaNavigation() {
             if (url.href !== window.location.href) {
                 navigateTo(url.href, true);
             }
+        }
+    });
+
+    // Integrasi form pencarian di navbar publik ke transisi SPA-Lite
+    document.addEventListener('submit', (event) => {
+        const form = event.target.closest('header form[action*="/berita"]');
+        if (!form) return;
+
+        const targetUrl = new URL(form.action, window.location.origin);
+        if (targetUrl.origin !== window.location.origin || targetUrl.pathname.startsWith('/admin')) {
+            return;
+        }
+
+        event.preventDefault();
+        const formData = new FormData(form);
+        targetUrl.search = new URLSearchParams(formData).toString();
+
+        if (targetUrl.href !== window.location.href) {
+            navigateTo(targetUrl.href, true);
         }
     });
 
