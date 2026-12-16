@@ -29,7 +29,7 @@ class SitemapController extends Controller
             ->take(20)
             ->get();
 
-        $content = view('feed', compact('articles'))->render();
+        $content = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . view('feed', compact('articles'))->render();
 
         return response($content, 200)
             ->header('Content-Type', 'application/rss+xml; charset=utf-8');
