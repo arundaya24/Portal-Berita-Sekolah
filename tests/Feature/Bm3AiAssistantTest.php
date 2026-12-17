@@ -39,7 +39,7 @@ class Bm3AiAssistantTest extends TestCase
             ->assertSee('Jelaskan berita pilihan.')
             ->assertSee('Rekomendasikan berita menarik.')
             ->assertSee('Ketik pertanyaanmu di sini...')
-            ->assertSee('Powered by BM3-AI');
+            ->assertSeeText('Powered by BM3-AI');
 
         $this->get('/berita/' . $article->slug)
             ->assertStatus(200)
@@ -344,5 +344,33 @@ class Bm3AiAssistantTest extends TestCase
             ->assertJsonPath('articles.0.url', route('articles.show', $article->slug));
 
         $this->assertStringContainsString('storage/articles/sample-thumb.jpg', (string) $response->json('articles.0.thumbnail'));
+    }
+
+    public function test_primary_model_503_automatically_falls_back_to_fallback_model(): void
+    {
+        Config::set('services.gemini.model', 'gemini-4-hydrogen');
+        Config::set('services.gemini.fallback_model', 'gemini-3.5-flash-lite');
+
+        Http::fake([
+            'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent' => Http::response([
+                'error' => ['code' => 503, 'message' => 'This model is currently experiencing high demand.'],
+            ], 503),
+            'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent' => Http::response([
+                'candidates' => [[
+                    'content' => [
+                        'parts' => [[
+                            'text' => json_encode([
+                                'reply' => 'Berikut berita terbaru dari fallback model.',
+                                'recommended_article_ids' => [],
+                            ]),
+                        ]],
+                    ],
+                ]],
+            ], 200),
+        ]);
+
+        $this->postJson('/bm3-ai/chat', ['message' => 'Apa berita terbaru?'])
+            ->assertStatus(200)
+            ->assertJsonPath('reply', 'Berikut berita terbaru dari fallback model.');
     }
 }

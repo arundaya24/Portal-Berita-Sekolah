@@ -12,14 +12,16 @@ class GeminiAssistantService
      * Kirim pertanyaan beserta konteks berita terkurasi dan riwayat percakapan terbatas ke Google Gemini API.
      *
      * @param  list<array{role: string, text: string}>  $history
-     * @return array{reply: string, recommended_article_ids: list<int>}
+     * @param  list<int>  $allowedArticleIds
+     * @return array{reply: string, recommended_article_ids: list<int>, has_structured_ids: bool}
      */
     public function ask(string $userMessage, string $portalContext, array $history = [], array $allowedArticleIds = []): array
     {
         $apiKey = trim((string) config('services.gemini.api_key'));
-        $model = trim((string) config('services.gemini.model', 'gemini-4-hydrogen')) ?: 'gemini-4-hydrogen';
+        $primaryModel = trim((string) config('services.gemini.model', 'gemini-4-hydrogen')) ?: 'gemini-4-hydrogen';
+        $fallbackModel = trim((string) config('services.gemini.fallback_model', 'gemini-3.5-flash-lite'));
         $baseUrl = rtrim((string) config('services.gemini.base_url', 'https://generativelanguage.googleapis.com/v1beta'), '/');
-        $timeout = max(5, (int) config('services.gemini.timeout', 20));
+        $timeout = max(5, (int) config('services.gemini.timeout', 15));
         $connectTimeout = max(2, (int) config('services.gemini.connect_timeout', 5));
 
         if ($apiKey === '') {
@@ -66,6 +68,55 @@ class GeminiAssistantService
             ],
         ];
 
+        $modelsToTry = [$primaryModel];
+        if ($fallbackModel !== '' && $fallbackModel !== $primaryModel) {
+            $modelsToTry[] = $fallbackModel;
+        }
+
+        $lastException = null;
+
+        foreach ($modelsToTry as $index => $model) {
+            $hasNextModel = $index < (count($modelsToTry) - 1);
+
+            try {
+                $rawText = $this->requestModel($baseUrl, $model, $apiKey, $payload, $connectTimeout, $timeout);
+
+                return $this->parseStructuredResponse($rawText, $allowedArticleIds);
+            } catch (Bm3AiException $e) {
+                $lastException = $e;
+
+                // Hanya lanjut ke fallback model jika gagal karena gangguan/beban/timeout/rate-limit/model tidak tersedia, bukan karena API key salah
+                if ($hasNextModel && in_array($e->errorCode, ['upstream_timeout', 'upstream_error', 'upstream_rate_limit', 'empty_response'], true)) {
+                    Log::info('BM3-AI switching to fallback model', [
+                        'failed_model' => $model,
+                        'fallback_model' => $modelsToTry[$index + 1],
+                        'reason' => $e->errorCode,
+                    ]);
+                    continue;
+                }
+
+                throw $e;
+            }
+        }
+
+        throw $lastException ?? new Bm3AiException(
+            'Maaf, layanan BM3-AI sedang mengalami gangguan sementara. Silakan coba lagi nanti.',
+            502,
+            'upstream_error'
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function requestModel(
+        string $baseUrl,
+        string $model,
+        string $apiKey,
+        array $payload,
+        int $connectTimeout,
+        int $timeout,
+    ): string {
         $endpoint = "{$baseUrl}/models/{$model}:generateContent";
 
         try {
@@ -130,7 +181,7 @@ class GeminiAssistantService
             );
         }
 
-        return $this->parseStructuredResponse($rawText, $allowedArticleIds);
+        return $rawText;
     }
 
     /**
