@@ -42,7 +42,11 @@ class PortalSecurityAndFeatureTest extends TestCase
             ->assertSee('Bagikan Berita')
             ->assertSee('Salin Tautan');
         $this->get('/agenda')->assertStatus(200);
-        $this->get('/sitemap.xml')->assertStatus(200)->assertHeader('Content-Type', 'application/xml; charset=utf-8');
+        $this->get('/sitemap.xml')
+            ->assertStatus(200)
+            ->assertHeader('Content-Type', 'application/xml; charset=utf-8')
+            ->assertSee('/news/' . $category->slug)
+            ->assertSee('/editor/26editor');
         $this->get('/feed.xml')->assertStatus(200)->assertHeader('Content-Type', 'application/rss+xml; charset=utf-8');
     }
 
@@ -114,16 +118,21 @@ class PortalSecurityAndFeatureTest extends TestCase
         ]);
     }
 
-    public function test_public_editor_profile_page_displays_editor_and_published_articles(): void
+    public function test_public_editor_profile_page_displays_editor_and_category_articles(): void
     {
         $editor = User::where('username', '26editor')->first();
-        $publishedArticle = Article::published()->where('user_id', $editor->id)->first();
+        $publishedArticle = Article::published()->where('category_id', $editor->category_id)->first();
+        $otherCategoryArticle = Article::published()->where('category_id', '!=', $editor->category_id)->first();
 
-        $this->get('/editor/' . $editor->username)
+        $response = $this->get('/editor/' . $editor->username)
             ->assertStatus(200)
             ->assertSee($editor->name)
             ->assertSee($publishedArticle->title)
             ->assertSee('menit baca');
+
+        if ($otherCategoryArticle) {
+            $response->assertDontSee($otherCategoryArticle->title);
+        }
     }
 
     public function test_editor_and_admin_can_access_and_update_own_profile(): void

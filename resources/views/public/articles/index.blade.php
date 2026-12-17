@@ -12,7 +12,7 @@
                 </h1>
             </div>
 
-            <form method="GET" action="{{ route('articles.index') }}" class="flex items-center gap-2">
+            <form method="GET" action="{{ route('news.index') }}" class="flex items-center gap-2">
                 <label for="archive-search" class="sr-only">Kata kunci berita</label>
                 <input
                     id="archive-search"
@@ -42,7 +42,7 @@
         @else
             <div class="bg-white border border-rule p-12 text-center">
                 <p class="text-slate-600 font-medium">Tidak ditemukan berita yang sesuai dengan pencarian Anda.</p>
-                <a href="{{ route('articles.index') }}" data-spa-link
+                <a href="{{ route('news.index') }}" data-spa-link
                     class="inline-block mt-3 text-sm font-semibold text-navy-900 hover:text-ochre underline underline-offset-4">Reset Pencarian</a>
             </div>
         @endif

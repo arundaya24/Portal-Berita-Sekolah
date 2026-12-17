@@ -67,6 +67,20 @@
         </div>
 
         <div>
+            <label for="category_id" class="block text-sm font-semibold text-slate-700 mb-1">Kategori Khusus Editor</label>
+            <select id="category_id" name="category_id" class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-800 focus:border-navy-700 focus:outline-none">
+                <option value="">-- Semua Tulisan Penulis --</option>
+                @foreach($categories as $category)
+                    <option value="{{ $category->id }}" @selected(old('category_id', $user->category_id) == $category->id)>
+                        {{ $category->name }}
+                    </option>
+                @endforeach
+            </select>
+            <p class="mt-1 text-xs text-slate-400">Jika dipilih, halaman publik editor ini hanya menampilkan berita dari kategori tersebut.</p>
+            @error('category_id')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+        </div>
+
+        <div>
             <label for="bio" class="block text-sm font-semibold text-slate-700 mb-1">Biografi Singkat Redaksi</label>
             <textarea id="bio" name="bio" rows="3" placeholder="Contoh: Editor Rubrik Prestasi dan Kegiatan Siswa..." class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-navy-700 focus:outline-none">{{ old('bio', $user->bio) }}</textarea>
         </div>

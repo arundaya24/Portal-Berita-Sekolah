@@ -4,6 +4,9 @@ namespace App\Providers;
 
 use App\Models\Category;
 use App\Models\Setting;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -17,6 +20,18 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        RateLimiter::for('bm3-ai', function (Request $request) {
+            $identifier = $request->user()?->id ?: $request->ip();
+
+            return Limit::perMinute(15)
+                ->by('bm3-ai:' . $identifier)
+                ->response(function () {
+                    return response()->json([
+                        'message' => 'Permintaan terlalu cepat. Tunggu sebentar ya sebelum mengirim pertanyaan lagi.',
+                    ], 429);
+                });
+        });
+
         View::composer('layouts.public', function ($view) {
             $navCategories = Schema::hasTable('categories')
                 ? Category::orderBy('name')->get()

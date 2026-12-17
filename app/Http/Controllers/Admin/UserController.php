@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
+use App\Models\Category;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,7 +17,8 @@ class UserController extends Controller
 {
     public function index(): View
     {
-        $users = User::withCount('articles')
+        $users = User::with('category')
+            ->withCount('articles')
             ->orderByRaw("CASE WHEN role = 'admin' THEN 0 ELSE 1 END")
             ->orderBy('name')
             ->get();
@@ -26,7 +28,12 @@ class UserController extends Controller
 
     public function create(): View
     {
-        return view('admin.users.form', ['user' => new User]);
+        $categories = Category::orderBy('name')->get();
+
+        return view('admin.users.form', [
+            'user' => new User,
+            'categories' => $categories,
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -36,6 +43,7 @@ class UserController extends Controller
             'username' => ['required', 'string', 'alpha_dash', 'max:50', 'unique:users,username'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
             'password' => ['required', 'string', 'min:6'],
+            'category_id' => ['nullable', 'exists:categories,id'],
             'bio' => ['nullable', 'string', 'max:500'],
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], [
@@ -59,6 +67,7 @@ class UserController extends Controller
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
             'role' => 'editor',
+            'category_id' => $validated['category_id'] ?? null,
             'bio' => $validated['bio'] ?? null,
             'avatar' => $avatarPath,
             'is_featured' => $request->boolean('is_featured'),
@@ -72,7 +81,9 @@ class UserController extends Controller
 
     public function edit(User $user): View
     {
-        return view('admin.users.form', compact('user'));
+        $categories = Category::orderBy('name')->get();
+
+        return view('admin.users.form', compact('user', 'categories'));
     }
 
     public function update(Request $request, User $user): RedirectResponse
@@ -82,6 +93,7 @@ class UserController extends Controller
             'username' => ['required', 'string', 'alpha_dash', 'max:50', Rule::unique('users', 'username')->ignore($user->id)],
             'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user->id)],
             'password' => ['nullable', 'string', 'min:6'],
+            'category_id' => ['nullable', 'exists:categories,id'],
             'bio' => ['nullable', 'string', 'max:500'],
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
@@ -98,6 +110,7 @@ class UserController extends Controller
             'name' => $validated['name'],
             'username' => $validated['username'],
             'email' => $validated['email'],
+            'category_id' => $validated['category_id'] ?? null,
             'bio' => $validated['bio'] ?? null,
             'avatar' => $avatarPath,
             'is_featured' => $request->boolean('is_featured'),

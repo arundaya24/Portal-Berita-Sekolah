@@ -73,6 +73,8 @@ class DatabaseSeeder extends Seeder
 
         // 3. Kategori Berita Sekolah
         $categoriesData = [
+            ['name' => 'Pembaruan Berita', 'description' => 'Pembaruan informasi terkini seputar lingkungan SMK Bina Mandiri Multimedia.'],
+            ['name' => 'Agenda Sekolah', 'description' => 'Liputan agenda mendatang, lomba, pameran karya siswa, dan ekstrakurikuler.'],
             ['name' => 'Prestasi', 'description' => 'Capaian kejuaraan akademik, LKS, dan kompetisi non-akademik siswa BM3.'],
             ['name' => 'Kegiatan Sekolah', 'description' => 'Liputan acara internal, ekstrakurikuler, dan perayaan hari besar sekolah.'],
             ['name' => 'Akademik & Vokasi', 'description' => 'Informasi kurikulum, uji kompetensi keahlian (UKK), dan kerja sama industri.'],
@@ -89,6 +91,11 @@ class DatabaseSeeder extends Seeder
                 ]
             );
         }
+
+        // Tetapkan 1 kategori khusus untuk setiap editor terpilih
+        $admin->update(['category_id' => $categories['Prestasi']->id]);
+        $editor->update(['category_id' => $categories['Akademik & Vokasi']->id]);
+        $editor2->update(['category_id' => $categories['Kegiatan Sekolah']->id]);
 
         // 4. Contoh Berita Publikasi & Draf
         $articlesData = [

@@ -103,7 +103,7 @@ export function initSpaNavigation() {
 
         // Sinkronkan input pencarian di navbar
         const queryValue = parsed.searchParams.get('q') ?? '';
-        document.querySelectorAll('header form[action*="/berita"] input[name="q"]').forEach((input) => {
+        document.querySelectorAll('header form[data-spa-search-form] input[name="q"], header form[action*="/news"] input[name="q"], header form[action*="/berita"] input[name="q"]').forEach((input) => {
             input.value = queryValue;
         });
     };
@@ -230,7 +230,7 @@ export function initSpaNavigation() {
 
     // Integrasi form pencarian di navbar publik ke transisi SPA-Lite
     document.addEventListener('submit', (event) => {
-        const form = event.target.closest('header form[action*="/berita"]');
+        const form = event.target.closest('header form[data-spa-search-form], header form[action*="/news"], header form[action*="/berita"]');
         if (!form) return;
 
         const targetUrl = new URL(form.action, window.location.origin);

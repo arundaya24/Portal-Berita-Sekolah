@@ -21,6 +21,7 @@
                 <tr class="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-500">
                     <th class="py-3.5 px-5">Nama & Username</th>
                     <th class="py-3.5 px-5">Role</th>
+                    <th class="py-3.5 px-5">Kategori Khusus</th>
                     <th class="py-3.5 px-5 text-center">Berita</th>
                     <th class="py-3.5 px-5 text-center">Editor Terpilih</th>
                     <th class="py-3.5 px-5 text-right">Aksi</th>
@@ -48,6 +49,9 @@
                             <span class="px-2.5 py-0.5 rounded {{ $item->isAdmin() ? 'bg-navy-900 text-white' : 'bg-slate-100 text-slate-700' }}">
                                 {{ $item->role }}
                             </span>
+                        </td>
+                        <td class="py-3.5 px-5 text-xs text-slate-600">
+                            {{ $item->category?->name ?? '—' }}
                         </td>
                         <td class="py-3.5 px-5 text-center font-semibold text-slate-700">
                             {{ $item->articles_count }}

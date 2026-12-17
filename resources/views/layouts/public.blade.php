@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="@yield('meta_description', $siteSettings['site_description'] ?? 'Portal Berita Resmi SMK Bina Mandiri Multimedia')">
     <link rel="canonical" href="{{ url()->current() }}">
     @if(\Illuminate\Support\Facades\Route::has('feed'))
@@ -167,13 +168,13 @@
                        class="inline-flex items-center border-b-2 transition {{ request()->routeIs('home') ? 'text-navy-900 border-navy-900' : 'text-slate-600 border-transparent hover:text-navy-900' }}">
                         Beranda
                     </a>
-                    @if(\Illuminate\Support\Facades\Route::has('articles.index'))
-                        <a href="{{ route('articles.index') }}" data-spa-link
+                    @if(\Illuminate\Support\Facades\Route::has('news.index'))
+                        <a href="{{ route('news.index') }}" data-spa-link
                            class="inline-flex items-center border-b-2 transition {{ (request()->routeIs('articles.index') || request()->routeIs('news.index')) ? 'text-navy-900 border-navy-900' : 'text-slate-600 border-transparent hover:text-navy-900' }}">
                             Semua Berita
                         </a>
                     @endif
-                    @if(\Illuminate\Support\Facades\Route::has('articles.category') && $navCategories->isNotEmpty())
+                    @if(\Illuminate\Support\Facades\Route::has('news.category') && $navCategories->isNotEmpty())
                         <div class="relative flex items-stretch" x-data="{ openCat: false }" @click.outside="openCat = false" @keydown.escape.window="openCat = false">
                             <button
                                 type="button"
@@ -194,7 +195,7 @@
                                 class="absolute left-0 top-full w-56 bg-white border border-slate-200 shadow-md py-1.5 z-50"
                             >
                                 @foreach($navCategories as $cat)
-                                    <a href="{{ route('articles.category', $cat->slug) }}"
+                                    <a href="{{ route('news.category', $cat->slug) }}"
                                        data-spa-link
                                        @click="openCat = false"
                                        class="block px-4 py-2 text-xs font-semibold transition {{ (request()->is('kategori/' . $cat->slug) || request()->is('news/' . $cat->slug)) ? 'bg-navy-50 text-navy-900' : 'text-slate-700 hover:bg-slate-50 hover:text-navy-900' }}">
@@ -214,8 +215,8 @@
 
                 <!-- Search & Mobile Trigger -->
                 <div class="flex items-center gap-2">
-                    @if(\Illuminate\Support\Facades\Route::has('articles.index'))
-                    <form action="{{ route('articles.index') }}" method="GET" class="hidden lg:flex items-center border border-rule bg-paper focus-within:bg-white focus-within:border-navy-800 rounded-xs transition">
+                    @if(\Illuminate\Support\Facades\Route::has('news.index'))
+                    <form action="{{ route('news.index') }}" method="GET" data-spa-search-form class="hidden lg:flex items-center border border-rule bg-paper focus-within:bg-white focus-within:border-navy-800 rounded-xs transition">
                         <label for="nav-search" class="sr-only">Cari berita</label>
                         <input
                             id="nav-search"
@@ -251,20 +252,20 @@
 
         <!-- Mobile Dropdown Navigation -->
         <div id="mobile-nav-drawer" x-show="mobileMenu" x-cloak class="md:hidden border-t border-rule bg-white px-4 pt-3 pb-5 space-y-1">
-            @if(\Illuminate\Support\Facades\Route::has('articles.index'))
-                <form action="{{ route('articles.index') }}" method="GET" class="pb-3 flex items-center gap-2">
+            @if(\Illuminate\Support\Facades\Route::has('news.index'))
+                <form action="{{ route('news.index') }}" method="GET" data-spa-search-form class="pb-3 flex items-center gap-2">
                     <label for="mobile-nav-search" class="sr-only">Cari berita</label>
                     <input id="mobile-nav-search" type="search" name="q" value="{{ request('q') }}" placeholder="Cari arsip berita..." class="flex-1 rounded-xs border border-rule bg-paper px-3 py-2 text-sm text-slate-800 focus:bg-white focus:border-navy-800 focus:outline-none">
                     <button type="submit" class="px-3.5 py-2 rounded-xs bg-navy-900 text-white text-xs font-semibold">Cari</button>
                 </form>
             @endif
             <a href="{{ route('home') }}" data-spa-link @click="mobileMenu = false" class="block py-2 text-sm border-b border-slate-100 {{ request()->routeIs('home') ? 'font-semibold text-navy-900' : 'text-slate-700' }}">Beranda</a>
-            @if(\Illuminate\Support\Facades\Route::has('articles.index'))
-                <a href="{{ route('articles.index') }}" data-spa-link @click="mobileMenu = false" class="block py-2 text-sm border-b border-slate-100 {{ request()->routeIs('articles.index') ? 'font-semibold text-navy-900' : 'text-slate-700' }}">Semua Berita</a>
+            @if(\Illuminate\Support\Facades\Route::has('news.index'))
+                <a href="{{ route('news.index') }}" data-spa-link @click="mobileMenu = false" class="block py-2 text-sm border-b border-slate-100 {{ (request()->routeIs('articles.index') || request()->routeIs('news.index')) ? 'font-semibold text-navy-900' : 'text-slate-700' }}">Semua Berita</a>
             @endif
-            @if(\Illuminate\Support\Facades\Route::has('articles.category'))
+            @if(\Illuminate\Support\Facades\Route::has('news.category'))
                 @foreach($navCategories as $cat)
-                    <a href="{{ route('articles.category', $cat->slug) }}" data-spa-link @click="mobileMenu = false" class="block py-2 text-sm border-b border-slate-100 {{ request()->is('kategori/' . $cat->slug) ? 'font-semibold text-navy-900' : 'text-slate-700' }}">
+                    <a href="{{ route('news.category', $cat->slug) }}" data-spa-link @click="mobileMenu = false" class="block py-2 text-sm border-b border-slate-100 {{ (request()->is('kategori/' . $cat->slug) || request()->is('news/' . $cat->slug)) ? 'font-semibold text-navy-900' : 'text-slate-700' }}">
                         {{ $cat->name }}
                     </a>
                 @endforeach
@@ -300,13 +301,13 @@
                 <div class="md:col-span-4">
                     <h2 class="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-300 mb-3">Rubrik Berita</h2>
                     <ul class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                        @if(\Illuminate\Support\Facades\Route::has('articles.index'))
-                            <li><a href="{{ route('articles.index') }}" data-spa-link class="hover:text-white transition">Semua Berita</a></li>
+                        @if(\Illuminate\Support\Facades\Route::has('news.index'))
+                            <li><a href="{{ route('news.index') }}" data-spa-link class="hover:text-white transition">Semua Berita</a></li>
                         @endif
-                        @if(\Illuminate\Support\Facades\Route::has('articles.category'))
+                        @if(\Illuminate\Support\Facades\Route::has('news.category'))
                             @foreach($navCategories as $cat)
                                 <li>
-                                    <a href="{{ route('articles.category', $cat->slug) }}" data-spa-link class="hover:text-white transition">
+                                    <a href="{{ route('news.category', $cat->slug) }}" data-spa-link class="hover:text-white transition">
                                         {{ $cat->name }}
                                     </a>
                                 </li>
@@ -344,5 +345,7 @@
             </div>
         </div>
     </footer>
+
+    <x-bm3-ai-widget />
 </body>
 </html>

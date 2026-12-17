@@ -44,6 +44,7 @@ class PublicController extends Controller
             ->get();
 
         $featuredEditors = User::where('is_featured', true)
+            ->with('category')
             ->withCount(['articles' => fn ($q) => $q->published()])
             ->orderBy('name')
             ->take(4)
@@ -94,11 +95,19 @@ class PublicController extends Controller
 
     public function editor(User $user): View
     {
-        $publishedCount = $user->articles()->published()->count();
+        $user->load('category');
 
-        $articles = Article::with(['category', 'author'])
+        $articlesQuery = Article::with(['category', 'author'])
             ->published()
-            ->where('user_id', $user->id)
+            ->when(
+                $user->category_id,
+                fn ($q) => $q->where('category_id', $user->category_id),
+                fn ($q) => $q->where('user_id', $user->id)
+            );
+
+        $publishedCount = (clone $articlesQuery)->count();
+
+        $articles = $articlesQuery
             ->latest('published_at')
             ->paginate(9);
 

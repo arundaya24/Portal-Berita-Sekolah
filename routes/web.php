@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Bm3AiController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +24,13 @@ Route::get('/editor/{user:username}', [PublicController::class, 'editor'])->name
 Route::get('/agenda', [PublicController::class, 'agendas'])->name('agendas.index');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/feed.xml', [SitemapController::class, 'feed'])->name('feed');
+
+// BM3-AI News Assistant (Publik, Backend-Only Gemini Integration)
+Route::prefix('bm3-ai')->name('bm3-ai.')->group(function () {
+    Route::get('/history', [Bm3AiController::class, 'history'])->name('history');
+    Route::post('/chat', [Bm3AiController::class, 'chat'])->middleware('throttle:bm3-ai')->name('chat');
+    Route::post('/reset', [Bm3AiController::class, 'reset'])->name('reset');
+});
 
 // Area Administrasi (/admin/)
 Route::prefix('admin')->name('admin.')->group(function () {

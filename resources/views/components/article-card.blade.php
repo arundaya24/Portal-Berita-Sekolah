@@ -17,7 +17,7 @@
 
         <div class="p-5 pb-3">
             <div class="flex items-center justify-between gap-2 text-[11px] mb-2">
-                <a href="{{ route('articles.category', $article->category->slug) }}" data-spa-link
+                <a href="{{ route('news.category', $article->category->slug) }}" data-spa-link
                    class="font-bold uppercase tracking-[0.12em] text-navy-800 hover:underline">
                     {{ $article->category->name }}
                 </a>

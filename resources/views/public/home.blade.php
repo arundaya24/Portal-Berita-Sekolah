@@ -10,12 +10,12 @@
                     Rubrik
                 </span>
                 <span class="h-3.5 w-px bg-rule shrink-0" aria-hidden="true"></span>
-                <a href="{{ route('articles.index') }}" data-spa-link
+                <a href="{{ route('news.index') }}" data-spa-link
                    class="shrink-0 font-medium text-slate-600 hover:text-navy-900 transition">
                     Semua Berita
                 </a>
                 @foreach($categories as $cat)
-                    <a href="{{ route('articles.category', $cat->slug) }}" data-spa-link
+                    <a href="{{ route('news.category', $cat->slug) }}" data-spa-link
                        class="shrink-0 font-medium text-slate-700 hover:text-navy-900 transition inline-flex items-baseline gap-1">
                         <span>{{ $cat->name }}</span>
                         <span class="text-[10px] text-slate-400 tabular-nums">({{ $cat->articles_count }})</span>
@@ -58,7 +58,7 @@
                             </a>
 
                             <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2.5">
-                                <a href="{{ route('articles.category', $lead->category->slug) }}" data-spa-link
+                                <a href="{{ route('news.category', $lead->category->slug) }}" data-spa-link
                                    class="font-bold uppercase tracking-[0.12em] text-navy-800 hover:underline">
                                     {{ $lead->category->name }}
                                 </a>
@@ -97,7 +97,7 @@
                                     <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em]">
                                         <span class="text-navy-900">Laporan Utama</span>
                                         <span class="text-slate-300" aria-hidden="true">/</span>
-                                        <a href="{{ route('articles.category', $lead->category->slug) }}" data-spa-link
+                                        <a href="{{ route('news.category', $lead->category->slug) }}" data-spa-link
                                            class="text-navy-700 hover:underline">
                                             {{ $lead->category->name }}
                                         </a>
@@ -176,7 +176,7 @@
                                             @endif
 
                                             <div class="flex items-center justify-between gap-2 text-[11px] mb-1.5">
-                                                <a href="{{ route('articles.category', $item->category->slug) }}" data-spa-link
+                                                <a href="{{ route('news.category', $item->category->slug) }}" data-spa-link
                                                    class="font-bold uppercase tracking-[0.12em] text-navy-800 hover:underline">
                                                     {{ $item->category->name }}
                                                 </a>
@@ -218,7 +218,7 @@
                     <h2 id="heading-terbaru" class="font-serif text-2xl font-bold text-navy-900 tracking-tight">
                         Berita Terbaru
                     </h2>
-                    <a href="{{ route('articles.index') }}" data-spa-link
+                    <a href="{{ route('news.index') }}" data-spa-link
                        class="text-xs font-semibold uppercase tracking-[0.1em] text-navy-800 hover:underline transition">
                         Semua Berita &rarr;
                     </a>
@@ -247,7 +247,7 @@
 
                             <div class="{{ $leadLatest->thumbnail ? 'sm:col-span-7' : 'max-w-3xl' }}">
                                 <div class="flex flex-wrap items-center gap-2 text-xs mb-2">
-                                    <a href="{{ route('articles.category', $leadLatest->category->slug) }}" data-spa-link
+                                    <a href="{{ route('news.category', $leadLatest->category->slug) }}" data-spa-link
                                        class="font-bold uppercase tracking-[0.12em] text-navy-800 hover:underline">
                                         {{ $leadLatest->category->name }}
                                     </a>
@@ -297,7 +297,7 @@
                                         @endif
 
                                         <div class="flex items-center justify-between gap-2 text-[11px] mb-1.5">
-                                            <a href="{{ route('articles.category', $article->category->slug) }}" data-spa-link
+                                            <a href="{{ route('news.category', $article->category->slug) }}" data-spa-link
                                                class="font-bold uppercase tracking-[0.12em] text-navy-800 hover:underline">
                                                 {{ $article->category->name }}
                                             </a>
@@ -415,6 +415,11 @@
                                     <p class="text-[11px] sm:text-xs text-slate-600 mt-1 line-clamp-2 leading-relaxed">
                                         {{ $editor->bio ?: 'Tim Redaksi SMK Bina Mandiri Multimedia' }}
                                     </p>
+                                    @if($editor->category)
+                                        <span class="inline-block mt-1.5 text-[10px] font-bold uppercase tracking-wider text-navy-800 bg-navy-50 px-1.5 py-0.5 border border-navy-100">
+                                            {{ $editor->category->name }}
+                                        </span>
+                                    @endif
                                 </div>
                             </li>
                         @endforeach

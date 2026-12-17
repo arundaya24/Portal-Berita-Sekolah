@@ -31,6 +31,12 @@
                         {{ $user->isAdmin() ? 'Pemimpin Redaksi / Admin' : 'Editor & Jurnalis' }}
                     </span>
                     <span class="text-xs text-slate-500 tabular-nums">{{ '@' . $user->username }}</span>
+                    @if($user->category)
+                        <span class="text-slate-300" aria-hidden="true">&bull;</span>
+                        <a href="{{ route('news.category', $user->category->slug) }}" data-spa-link class="text-xs font-semibold text-navy-800 hover:underline">
+                            Kategori: {{ $user->category->name }}
+                        </a>
+                    @endif
                     <span class="text-slate-300" aria-hidden="true">&bull;</span>
                     <span class="text-xs font-semibold text-navy-900 tabular-nums">{{ number_format($publishedCount) }} artikel terbit</span>
                 </div>
@@ -50,7 +56,7 @@
     <section aria-labelledby="heading-editor-articles">
         <div class="flex items-baseline justify-between border-b border-rule pb-3 mb-6">
             <h2 id="heading-editor-articles" class="font-serif text-xl font-bold text-navy-900">
-                Publikasi oleh {{ $user->name }}
+                {{ $user->category ? 'Kiriman Kategori ' . $user->category->name : 'Publikasi oleh ' . $user->name }}
             </h2>
             <span class="text-xs text-slate-500 tabular-nums">{{ number_format($publishedCount) }} berita</span>
         </div>
@@ -68,7 +74,7 @@
         @else
             <div class="bg-slate-50 border border-rule p-12 text-center">
                 <p class="text-slate-600 text-sm font-medium">Penulis ini belum memiliki berita yang diterbitkan.</p>
-                <a href="{{ route('articles.index') }}" data-spa-link
+                <a href="{{ route('news.index') }}" data-spa-link
                    class="inline-block mt-3 text-sm font-semibold text-navy-900 hover:underline underline-offset-4">
                     Lihat Semua Berita &rarr;
                 </a>

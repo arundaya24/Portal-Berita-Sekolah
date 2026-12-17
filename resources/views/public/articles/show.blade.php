@@ -48,7 +48,7 @@
     <nav aria-label="Breadcrumb" class="text-xs text-slate-500 mb-6 flex flex-wrap items-center gap-2">
         <a href="{{ route('home') }}" data-spa-link class="hover:text-navy-900">Beranda</a>
         <span aria-hidden="true">/</span>
-        <a href="{{ route('articles.category', $article->category->slug) }}" data-spa-link class="hover:text-navy-900 font-semibold text-navy-800">
+        <a href="{{ route('news.category', $article->category->slug) }}" data-spa-link class="hover:text-navy-900 font-semibold text-navy-800">
             {{ $article->category->name }}
         </a>
         <span aria-hidden="true">/</span>
