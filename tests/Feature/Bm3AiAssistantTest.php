@@ -373,4 +373,67 @@ class Bm3AiAssistantTest extends TestCase
             ->assertStatus(200)
             ->assertJsonPath('reply', 'Berikut berita terbaru dari fallback model.');
     }
+
+    public function test_conversational_recommendation_and_portal_overview_do_not_misclassify_as_missing_topic(): void
+    {
+        $published = Article::published()->firstOrFail();
+
+        Http::fake([
+            'https://generativelanguage.googleapis.com/*' => Http::sequence()
+                ->push([
+                    'candidates' => [[
+                        'content' => [
+                            'parts' => [[
+                                'text' => json_encode([
+                                    'reply' => 'Ini adalah BM3 Newsroom, portal berita resmi SMK Bina Mandiri Multimedia.',
+                                    'recommended_article_ids' => [],
+                                ]),
+                            ]],
+                        ],
+                    ]],
+                ], 200)
+                ->push([
+                    'candidates' => [[
+                        'content' => [
+                            'parts' => [[
+                                'text' => json_encode([
+                                    'reply' => 'Saya sarankan kamu membaca berita tentang ' . $published->title,
+                                    'recommended_article_ids' => [$published->id],
+                                ]),
+                            ]],
+                        ],
+                    ]],
+                ], 200)
+                ->push([
+                    'candidates' => [[
+                        'content' => [
+                            'parts' => [[
+                                'text' => '{"reply": "Halo! Ini adalah potongan jawaban terpotong',
+                            ]],
+                        ],
+                    ]],
+                ], 200),
+        ]);
+
+        $this->postJson('/bm3-ai/chat', ['message' => 'ini website tentang apa'])
+            ->assertStatus(200)
+            ->assertJsonPath('articles', []);
+
+        $recResponse = $this->postJson('/bm3-ai/chat', ['message' => 'berikan 1 berita yang menurutmu bagus untuk dibaca']);
+        $recResponse->assertStatus(200)
+            ->assertJsonCount(1, 'articles')
+            ->assertJsonPath('articles.0.id', $published->id);
+
+        // Pastikan tidak ada "0 artikel terbit ditemukan" yang terkirim untuk dua pertanyaan di atas
+        Http::assertSent(function (HttpRequest $request) {
+            $userTurn = (string) data_get($request->data(), 'contents.0.parts.0.text', '');
+            return ! str_contains($userTurn, '0 artikel terbit ditemukan');
+        });
+
+        // Pastikan JSON terpotong tidak pernah menampilkan kurung kurawal mentah
+        $truncatedResp = $this->postJson('/bm3-ai/chat', ['message' => 'Halo']);
+        $truncatedResp->assertStatus(200);
+        $this->assertStringNotContainsString('"reply":', (string) $truncatedResp->json('reply'));
+        $this->assertStringContainsString('Halo! Ini adalah potongan jawaban terpotong', (string) $truncatedResp->json('reply'));
+    }
 }

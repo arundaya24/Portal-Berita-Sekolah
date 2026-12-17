@@ -17,16 +17,21 @@ class NewsContextService
      * @var list<string>
      */
     private const STOPWORDS = [
-        'apa', 'apakah', 'ada', 'yang', 'di', 'ke', 'dari', 'dan', 'atau', 'untuk', 'dengan',
-        'tentang', 'seputar', 'mengenai', 'soal', 'terkait', 'berita', 'artikel', 'kabar',
-        'cari', 'carikan', 'temukan', 'lihat', 'tampilkan', 'tunjukkan', 'kasih', 'beri',
-        'jelaskan', 'ceritakan', 'uraikan', 'ringkas', 'rangkum', 'ringkasan', 'rangkuman',
-        'sederhanakan', 'inti', 'poin', 'maksud', 'isi', 'detail', 'lebih', 'lanjut',
-        'rekomendasi', 'rekomendasikan', 'sarankan', 'pilihan', 'menarik', 'populer',
-        'terbaru', 'terkini', 'baru', 'update', 'hari', 'ini', 'kemarin', 'tadi', 'itu',
-        'tolong', 'dong', 'ya', 'nih', 'sih', 'kah', 'lah', 'bisa', 'mau', 'ingin',
-        'saya', 'aku', 'kamu', 'kita', 'kami', 'bm3', 'newsroom', 'sekolah', 'smk',
-        'siapa', 'kapan', 'dimana', 'bagaimana', 'kenapa', 'mengapa', 'berapa',
+        'apa', 'apakah', 'apaan', 'ada', 'yang', 'di', 'ke', 'dari', 'dan', 'atau', 'untuk', 'dengan', 'buat',
+        'tentang', 'tentangnya', 'seputar', 'mengenai', 'mengenainya', 'soal', 'terkait', 'berita', 'artikel', 'kabar',
+        'cari', 'carikan', 'cariin', 'temukan', 'lihat', 'tampilkan', 'tunjukkan', 'kasih', 'beri', 'berikan', 'beritahu',
+        'sebutkan', 'tulis', 'tuliskan', 'bantu', 'bantuin', 'coba', 'jelaskan', 'ceritakan', 'uraikan',
+        'ringkas', 'rangkum', 'ringkasan', 'rangkuman', 'sederhanakan', 'inti', 'poin', 'maksud', 'isi', 'detail', 'lebih', 'lanjut',
+        'rekomendasi', 'rekomendasikan', 'rekomendasiin', 'saran', 'sarankan', 'saranin', 'pilihan', 'menarik', 'populer',
+        'bagus', 'keren', 'seru', 'terbaik', 'unggulan', 'favorit', 'baca', 'dibaca', 'bacaan', 'menurut', 'menurutmu', 'kira',
+        'terbaru', 'terkini', 'teranyar', 'terhangat', 'baru', 'update', 'hari', 'ini', 'kemarin', 'tadi', 'itu', 'berikut', 'tersebut',
+        'tolong', 'dong', 'deh', 'yuk', 'ya', 'nih', 'sih', 'kah', 'lah', 'kok', 'kan', 'aja', 'saja', 'lagi', 'juga', 'pun',
+        'bisa', 'mau', 'ingin', 'masih', 'sudah', 'udah', 'belum', 'lain', 'lainnya', 'memang', 'emangnya', 'sebenarnya', 'beneran',
+        'saya', 'aku', 'kamu', 'kita', 'kami', 'bm3', 'newsroom', 'sekolah', 'smk', 'website', 'portal', 'situs', 'web', 'fitur',
+        'siapa', 'kapan', 'dimana', 'mana', 'bagaimana', 'gimana', 'kenapa', 'mengapa', 'berapa',
+        'satu', 'dua', 'tiga', 'empat', 'lima', 'beberapa', 'semua', 'seluruh', 'banyak', 'sedikit', 'paling', 'banget', 'sangat', 'sekali',
+        'kalau', 'kalo', 'misal', 'halo', 'hai', 'hi', 'hei', 'pagi', 'siang', 'sore', 'malam', 'assalamualaikum',
+        'terima', 'kasih', 'makasih', 'oke', 'ok', 'baik', 'sip', 'mantap',
         'pertama', 'kedua', 'ketiga', 'keempat', 'kelima', 'kesatu', 'nomor', 'no',
         'penulis', 'penulisnya', 'kategori', 'kategorinya', 'tanggal', 'terbit', 'terbitnya',
     ];
@@ -477,12 +482,12 @@ class NewsContextService
 
     private function isLatestIntent(string $normalized): bool
     {
-        return preg_match('/\b(terbaru|terkini|paling baru|baru terbit|update berita|kabar terbaru)\b/u', $normalized) === 1;
+        return preg_match('/\b(terbaru|terkini|teranyar|terhangat|paling baru|baru terbit|update berita|kabar terbaru)\b/u', $normalized) === 1;
     }
 
     private function isFeaturedOrRecommendedIntent(string $normalized): bool
     {
-        return preg_match('/\b(pilihan|rekomendasi|rekomendasikan|menarik|populer|terpopuler|unggulan|sorotan)\b/u', $normalized) === 1;
+        return preg_match('/\b(pilihan|rekomendasi|rekomendasikan|rekomendasiin|saran|sarankan|saranin|menarik|bagus|keren|seru|terbaik|populer|terpopuler|unggulan|sorotan|favorit|bacaan)\b/u', $normalized) === 1;
     }
 
     private function isAgendaIntent(string $normalized): bool
@@ -536,6 +541,9 @@ class NewsContextService
         foreach ($tokens as $token) {
             $token = trim($token, '-');
             if ($token === '' || mb_strlen($token) < 2) {
+                continue;
+            }
+            if (ctype_digit($token) && strlen($token) <= 2) {
                 continue;
             }
             if (in_array($token, self::STOPWORDS, true)) {
