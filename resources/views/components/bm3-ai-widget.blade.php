@@ -114,7 +114,32 @@
                                         : 'max-w-[88%] space-y-2.5')"
                             >
                                 <template x-if="msg.role === 'user' || msg.isError">
-                                    <p class="whitespace-pre-line" x-text="msg.text"></p>
+                                    <div>
+                                        <p class="whitespace-pre-line" x-text="msg.text"></p>
+                                        <template x-if="msg.isError && msg.retryable && msg.retryText">
+                                            <div class="mt-2.5 pt-2 border-t border-amber-200/90 flex flex-wrap items-center gap-2">
+                                                <button
+                                                    type="button"
+                                                    @click="retryMessage(index)"
+                                                    :disabled="loading"
+                                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold bg-navy-900 hover:bg-navy-800 disabled:bg-slate-300 text-white rounded-xs transition cursor-pointer disabled:cursor-not-allowed"
+                                                >
+                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                                                    </svg>
+                                                    <span>Kirim Ulang</span>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    @click="editMessage(index)"
+                                                    :disabled="loading"
+                                                    class="inline-flex items-center px-2.5 py-1 text-[11px] font-semibold border border-amber-400 bg-white hover:bg-amber-100/70 disabled:opacity-50 text-amber-900 rounded-xs transition cursor-pointer disabled:cursor-not-allowed"
+                                                >
+                                                    Ubah Pertanyaan
+                                                </button>
+                                            </div>
+                                        </template>
+                                    </div>
                                 </template>
 
                                 <template x-if="msg.role !== 'user' && !msg.isError">
@@ -186,10 +211,34 @@
                         <div class="w-7 h-7 rounded-xs bg-navy-900 text-white font-serif font-extrabold flex items-center justify-center shrink-0 mt-0.5 text-[11px] tracking-tight">
                             B
                         </div>
-                        <div class="bg-white border border-rule rounded-md rounded-tl-xs px-4 py-3 shadow-2xs flex items-center gap-1.5" aria-label="BM3-AI sedang memproses jawaban">
-                            <span class="w-2 h-2 rounded-full bg-navy-800 animate-bounce [animation-delay:-0.3s]"></span>
-                            <span class="w-2 h-2 rounded-full bg-navy-800 animate-bounce [animation-delay:-0.15s]"></span>
-                            <span class="w-2 h-2 rounded-full bg-navy-800 animate-bounce"></span>
+                        <div class="max-w-[88%] bg-white border border-rule rounded-md rounded-tl-xs px-3.5 py-2.5 shadow-2xs space-y-2" aria-label="BM3-AI sedang memproses jawaban">
+                            <div class="flex items-center gap-2">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-navy-800 animate-bounce [animation-delay:-0.3s]"></span>
+                                    <span class="w-2 h-2 rounded-full bg-navy-800 animate-bounce [animation-delay:-0.15s]"></span>
+                                    <span class="w-2 h-2 rounded-full bg-navy-800 animate-bounce"></span>
+                                </div>
+                                <span
+                                    x-show="elapsedSeconds >= 2"
+                                    x-cloak
+                                    class="text-[11px] text-slate-500 tabular-nums"
+                                    x-text="elapsedSeconds + ' dtk'"
+                                ></span>
+                            </div>
+
+                            <div x-show="isSlowResponse" x-cloak class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xs px-2.5 py-1.5 leading-snug">
+                                Koneksi ke Gemini AI sedang lambat, masih memproses jawaban...
+                            </div>
+
+                            <div class="flex items-center justify-end">
+                                <button
+                                    type="button"
+                                    @click="cancelRequest()"
+                                    class="text-[11px] font-semibold text-slate-600 hover:text-red-700 underline underline-offset-2 transition cursor-pointer"
+                                >
+                                    Batalkan
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -39,6 +39,8 @@ class Bm3AiAssistantTest extends TestCase
             ->assertSee('Jelaskan berita pilihan.')
             ->assertSee('Rekomendasikan berita menarik.')
             ->assertSee('Ketik pertanyaanmu di sini...')
+            ->assertSee('Kirim Ulang')
+            ->assertSee('Batalkan')
             ->assertSeeText('Powered by BM3-AI');
 
         $this->get('/berita/' . $article->slug)
@@ -261,7 +263,8 @@ class Bm3AiAssistantTest extends TestCase
         Config::set('services.gemini.api_key', '');
         $this->postJson('/bm3-ai/chat', ['message' => 'Apa berita terbaru?'])
             ->assertStatus(503)
-            ->assertJsonPath('code', 'api_key_missing');
+            ->assertJsonPath('code', 'api_key_missing')
+            ->assertJsonPath('retryable', false);
 
         // Invalid API key upstream (401/403)
         Config::set('services.gemini.api_key', 'invalid-key-secret');
@@ -273,7 +276,8 @@ class Bm3AiAssistantTest extends TestCase
 
         $invalidResponse = $this->postJson('/bm3-ai/chat', ['message' => 'Apa berita terbaru?']);
         $invalidResponse->assertStatus(503)
-            ->assertJsonPath('code', 'upstream_auth_error');
+            ->assertJsonPath('code', 'upstream_auth_error')
+            ->assertJsonPath('retryable', false);
         $this->assertStringNotContainsString('invalid-key-secret', $invalidResponse->getContent());
 
         // Timeout / connection error
@@ -283,7 +287,8 @@ class Bm3AiAssistantTest extends TestCase
 
         $timeoutResponse = $this->postJson('/bm3-ai/chat', ['message' => 'Apa berita terbaru?']);
         $timeoutResponse->assertStatus(504)
-            ->assertJsonPath('code', 'upstream_timeout');
+            ->assertJsonPath('code', 'upstream_timeout')
+            ->assertJsonPath('retryable', true);
         $this->assertStringNotContainsString('cURL error 28', $timeoutResponse->getContent());
     }
 

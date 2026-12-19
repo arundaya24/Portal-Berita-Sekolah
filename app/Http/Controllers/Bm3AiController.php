@@ -69,6 +69,12 @@ class Bm3AiController extends Controller
             return response()->json([
                 'message' => $e->getMessage(),
                 'code' => $e->errorCode,
+                'retryable' => in_array($e->errorCode, [
+                    'upstream_timeout',
+                    'upstream_error',
+                    'upstream_rate_limit',
+                    'empty_response',
+                ], true),
             ], $e->statusCode);
         }
 
