@@ -54,7 +54,6 @@ class Bm3AiController extends Controller
         $portalContextText = $this->newsContext->buildPromptContext($context);
         $allowedArticleIds = $context['articles']->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
 
-        // Kirim hanya teks percakapan terbatas ke Gemini (tanpa data sensitif)
         $aiHistory = array_map(
             fn (array $item): array => [
                 'role' => ($item['role'] ?? 'user') === 'assistant' ? 'assistant' : 'user',
@@ -103,7 +102,6 @@ class Bm3AiController extends Controller
 
         $request->session()->put(self::SESSION_HISTORY_KEY, $updatedHistory);
 
-        // Simpan daftar ID artikel terbaru agar pertanyaan lanjutan seperti "Jelaskan berita kedua" akurat
         if ($context['intent'] !== 'follow_up_ordinal' && $context['articles']->isNotEmpty()) {
             $newRecentIds = $selectedArticles->isNotEmpty()
                 ? $selectedArticles->pluck('id')->map(fn ($id) => (int) $id)->values()->all()
@@ -146,7 +144,6 @@ class Bm3AiController extends Controller
             }
         }
 
-        // Jika model mengembalikan daftar ID terstruktur kosong/tidak valid, jangan paksakan kartu kecuali untuk intent daftar utama tanpa ID
         if ($hasStructuredIds && ! in_array($context['intent'], ['latest', 'recommended'], true)) {
             return collect();
         }
